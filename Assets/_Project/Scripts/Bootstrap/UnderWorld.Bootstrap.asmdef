@@ -1,0 +1,17 @@
+{
+    "name": "UnderWorld.Bootstrap",
+    "rootNamespace": "UnderWorld.Bootstrap",
+    "references": [
+        "UnderWorld.Core",
+        "UnderWorld.Gameplay"
+    ],
+    "includePlatforms": [],
+    "excludePlatforms": [],
+    "allowUnsafeCode": false,
+    "overrideReferences": false,
+    "precompiledReferences": [],
+    "autoReferenced": true,
+    "defineConstraints": [],
+    "versionDefines": [],
+    "noEngineReferences": false
+}
