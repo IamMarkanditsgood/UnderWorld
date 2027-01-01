@@ -4,10 +4,11 @@
 
 ## Список
 
-Поки що жодної механіки не описано.
-
 | Механіка | Статус | Залежить від |
 |---|---|---|
+| Персонаж: рух, камера, керування ([схема](../Architecture/Character.md)) | Затверджено | |
+| Система здібностей і комбо ([схема](../Architecture/Abilities.md)) | Затверджено | Персонаж |
+| Меч, лук, вогняний шар, щит, прискорення ([опис](../Architecture/Abilities.md#перші-пять-здібностей)) | Затверджено | Система здібностей |
 
 Статуси:
 
@@ -17,7 +18,7 @@
 
 ## Керування
 
-Прив'язки живуть в `Assets/InputSystem_Actions.inputactions`. У шаблоні вже є дії Move, Look, Attack, Interact, Crouch, Jump, Previous, Next, Sprint. Які з них потрібні грі: не визначено.
+Рух на WASD, миша для прицілювання та деяких здібностей. Прив'язки живуть в `Assets/InputSystem_Actions.inputactions`. У шаблоні вже є дії Move, Look, Attack, Interact, Crouch, Jump, Previous, Next, Sprint. Які з них потрібні грі: не визначено.
 
 ## Шаблон
 
