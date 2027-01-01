@@ -13,7 +13,7 @@ MonoBehaviour:
   m_Name: PlayerCharacter
   m_EditorClassIdentifier: 
   _displayName: Player
-  _prefab: {fileID: 887668707891716538, guid: f31541abae39cc5963752a3e7f2e3503, type: 3}
+  _prefab: {fileID: 147837139526352768, guid: f31541abae39cc5963752a3e7f2e3503, type: 3}
   _combat:
     _team: 1
     _maxHealth: 100

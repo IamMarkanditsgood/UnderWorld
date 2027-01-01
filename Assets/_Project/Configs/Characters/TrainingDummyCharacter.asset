@@ -13,7 +13,7 @@ MonoBehaviour:
   m_Name: TrainingDummyCharacter
   m_EditorClassIdentifier: 
   _displayName: Training Dummy
-  _prefab: {fileID: 284234491928346914, guid: 362680056d3604823e7853f3c6bb3ad5, type: 3}
+  _prefab: {fileID: 985537521373142808, guid: 362680056d3604823e7853f3c6bb3ad5, type: 3}
   _combat:
     _team: 2
     _maxHealth: 100
