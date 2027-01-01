@@ -1,48 +1,48 @@
-# Гра: жанр та ідея
+# The game: genre and idea
 
-Тут загальна картина гри. Деталі: [механіки](Mechanics.md), [персонажі](Characters.md).
+The big picture of the game. Details: [mechanics](Mechanics.md), [characters](Characters.md).
 
-«Не визначено» означає, що рішення ще немає і його приймає Mark. Заповнювати можна в довільному порядку, навіть одним реченням.
+"Not decided" means there is no decision yet, and Mark makes it. The gaps can be filled in any order, even with one sentence.
 
-## Основа
+## Basics
 
-| Питання | Рішення |
+| Question | Decision |
 |---|---|
-| Назва | UnderWorld (робоча, за назвою репозиторію) |
-| Жанр | не визначено |
-| Ідея одним реченням | не визначено |
-| 2D чи 3D | 3D |
-| Камера | Від третьої особи, зверху під кутом, як у Diablo чи Path of Exile |
-| Керування | WASD лише рухає персонажа, дивиться він завжди в бік мишки. Мишка також для деяких здібностей |
-| Платформи | не визначено |
-| Одиночна чи мультиплеєр | Одиночна |
-| Для кого гра | не визначено |
-| Ігри, на які хочемо бути схожими, і чим саме | не визначено |
+| Title | UnderWorld (working title, from the repository name) |
+| Genre | not decided |
+| The idea in one sentence | not decided |
+| 2D or 3D | 3D |
+| Camera | Third person, from above at an angle, as in Diablo or Path of Exile |
+| Controls | WASD only moves the character, who always looks at the mouse. The mouse is also used for some abilities |
+| Platforms | not decided |
+| Single-player or multiplayer | Single-player |
+| Who the game is for | not decided |
+| Games we want to resemble, and how exactly | not decided |
 
-Платформу варто вирішити якомога раніше: від неї залежать керування та продуктивність.
+The platform is worth deciding as early as possible: controls and performance depend on it.
 
-## Ігровий цикл
+## Game loop
 
-- Що гравець робить щохвилини: не визначено
-- Навіщо він це робить (мета): не визначено
-- Що йому заважає: не визначено
-- Що він отримує і як стає сильнішим: не визначено
-- Як виглядає перемога: не визначено
-- Як виглядає поразка і що після неї: не визначено
+- What the player does every minute: not decided
+- Why they do it (the goal): not decided
+- What stands in their way: not decided
+- What they gain and how they become stronger: not decided
+- What victory looks like: not decided
+- What defeat looks like and what follows it: not decided
 
-## Світ та історія
+## World and story
 
-- Де і коли відбувається дія: не визначено
-- Зав'язка: не визначено
-- Настрій: не визначено
+- Where and when it takes place: not decided
+- The opening: not decided
+- Mood: not decided
 
-## Вигляд і звук
+## Visuals and sound
 
-- Візуальний стиль: прототип із простих геометричних фігур, без моделей і текстур. Остаточний стиль не визначено
-- Кольори: не визначено
-- Музика та звуки: не визначено
+- Visual style: a prototype made of simple geometric shapes, without models or textures. The final style is not decided
+- Colours: not decided
+- Music and sounds: not decided
 
-## Перша версія
+## First version
 
-- Обов'язково входить: не визначено
-- Свідомо не входить: не визначено
+- Must include: not decided
+- Deliberately leaves out: not decided

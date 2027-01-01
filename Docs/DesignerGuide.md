@@ -1,101 +1,101 @@
-# Посібник для дизайнера
+# Designer guide
 
-Назад до [головного файлу](../CLAUDE.md). Тут лише дії в Unity, без коду.
+Back to the [main file](../CLAUDE.md). Everything here is done in Unity, without code.
 
-Усі налаштування лежать в `Assets/_Project/Configs`. Вибираєш файл і міняєш поля в Inspector. Жовте попередження над полями пояснює, що заповнено неправильно.
+All settings are in `Assets/_Project/Configs`. Select a file and change its fields in the Inspector. A yellow warning above the fields explains what is filled in incorrectly.
 
-| Хочу | Розділ |
+| I want to | Section |
 |---|---|
-| Додати зброю | [1](#1-нова-зброя) |
-| Змінити або додати здібність | [2](#2-здібності) |
-| Зробити серію ударів | [3](#3-комбо) |
-| Зробити горіння, щит, сповільнення | [4](#4-статуси) |
-| Змінити персонажа | [5](#5-персонажі) |
-| Призначити кнопку | [6](#6-кнопки) |
-| Знайти помилки | [7](#7-перевірка) |
+| Add a weapon | [1](#1-new-weapon) |
+| Change or add an ability | [2](#2-abilities) |
+| Make a series of attacks | [3](#3-combos) |
+| Make burning, a shield, a slow | [4](#4-statuses) |
+| Change a character | [5](#5-characters) |
+| Assign a button | [6](#6-buttons) |
+| Find mistakes | [7](#7-checking) |
 
-## 1. Нова зброя
+## 1. New weapon
 
-Приклад: алебарда.
+Example: a halberd.
 
-1. Меню **UnderWorld > New Weapon...** Name: `Halberd`, Display Name: назва у грі, Copy From: `Sword`. Натисни **Create**. Копія повністю окрема, меч не зміниться.
-2. Зміни числа ударів `HalberdSlash1`, `2`, `3` у `Configs/Abilities` ([що означають поля](#2-здібності)).
-3. Заміни модель у префабах `HalberdHeld` (у руці) і `HalberdPickup` (на землі) з `Prefabs/Weapons`.
-4. Якщо змінилася дальність, підлаштуй змах: у `Prefabs/Abilities/HalberdSlash...` зміни **Start Scale** і **End Scale**.
-5. Перетягни `HalberdPickup` на сцену `Prototype` і запусти гру: E підбирає, ліва кнопка миші б'є, G викидає.
+1. Menu **UnderWorld > New Weapon...** Name: `Halberd`, Display Name: the name shown in the game, Copy From: `Sword`. Press **Create**. The copy is fully separate, the sword does not change.
+2. Change the numbers of the attacks `HalberdSlash1`, `2`, `3` in `Configs/Abilities` ([what the fields mean](#2-abilities)).
+3. Replace the model in the prefabs `HalberdHeld` (in the hand) and `HalberdPickup` (on the ground) in `Prefabs/Weapons`.
+4. If the range changed, adjust the swing: change **Start Scale** and **End Scale** in `Prefabs/Abilities/HalberdSlash...`.
+5. Drag `HalberdPickup` into the `Prototype` scene and run the game: E picks it up, the left mouse button attacks, G drops it.
 
-Кнопку призначати не треба: ліва кнопка використовує **Attack** зброї, яка в руках.
+There is no button to assign: the left mouse button uses the **Attack** of the held weapon.
 
-## 2. Здібності
+## 2. Abilities
 
-Змінити: вибери файл у `Configs/Abilities`. Додати: скопіюй схожу (Ctrl+D) або **Create > UnderWorld > Ability**.
+To change one, select its file in `Configs/Abilities`. To add one, duplicate a similar ability (Ctrl+D) or use **Create > UnderWorld > Ability**.
 
-| Поле | Що робить |
+| Field | What it does |
 |---|---|
-| Activation | Press: натиснув. Hold: діє, доки тримаєш |
-| Resource, Cost | що й скільки витрачає |
-| Cooldown | перезарядка, секунди |
-| Windup, Active, Recovery | замах, дія, повернення в стійку, секунди |
-| Move Speed | швидкість ходьби під час дії: 1 повна, 0 стоїть |
-| Targets | на кого діє |
-| Delivery | як досягає цілі |
-| Effects | що робить із ціллю, можна кілька |
-| Active Visual, End Visual | ефект на початку й наприкінці дії |
+| Activation | Press: works once per press. Hold: works while the button is held |
+| Resource, Cost | what it spends and how much |
+| Cooldown | seconds before it can be used again |
+| Windup, Active, Recovery | swing, action, return to the stance, in seconds |
+| Move Speed | walking speed during the action: 1 is full, 0 stops |
+| Targets | who it affects |
+| Delivery | how it reaches the target |
+| Effects | what it does to the target, can be several |
+| Active Visual, End Visual | visual effect at the start and at the end of the action |
 
-**Delivery:** Melee (удар перед собою: Range, Angle), Projectile (снаряд), Self (на себе).
-**Effects:** Damage (шкода), Knockback (відштовхування), Apply Status (статус), Teleport (ривок).
+**Delivery:** Melee (a hit in front of the character: Range, Angle), Projectile, Self.
+**Effects:** Damage, Knockback, Apply Status, Teleport (dash).
 
-- Зону Melee видно у вікні Scene, доки вибрано файл здібності.
-- Після **+** в Effects завжди вибирай тип зі списку заново, інакше новий рядок може бути пов'язаний із попереднім.
-- Щоб нова здібність запрацювала в гравця, додай її [персонажу](#5-персонажі) і признач [кнопку](#6-кнопки).
+- The Melee area is visible in the Scene window while the ability file is selected.
+- After pressing **+** in Effects, always choose the type from the list again, otherwise the new row may stay linked to the previous one.
+- For a new ability to work for the player, add it to the [character](#5-characters) and assign a [button](#6-buttons).
 
-## 3. Комбо
+## 3. Combos
 
-**Create > UnderWorld > Combo**. Один рядок у Steps є одним переходом:
+**Create > UnderWorld > Combo**. Each row in Steps is one transition:
 
-- **After:** який удар щойно був.
-- **Request:** яку здібність просить кнопка. Для зброї це завжди її перший удар.
-- **Next:** що виконати замість неї.
-- **Window:** скільки секунд є на натискання.
+- **After:** the attack that has just been made.
+- **Request:** the ability the button asks for. For a weapon it is always its first attack.
+- **Next:** what to perform instead.
+- **Window:** how many seconds there are to press the button.
 
-Додай готове комбо у **Combos** зброї або **Starting Combos** персонажа.
+Add the finished combo to **Combos** of a weapon or **Starting Combos** of a character.
 
-## 4. Статуси
+## 4. Statuses
 
-**Create > UnderWorld > Status**, зберігай у `Configs/Statuses`. Назва файлу має бути унікальною.
+**Create > UnderWorld > Status**, save it in `Configs/Statuses`. The file name must be unique.
 
-- **Duration:** секунди, 0 означає «доки не знімуть».
-- **Shield:** скільки шкоди поглинає.
-- **Tick Interval, Damage Per Tick, Heal Per Tick:** періодична шкода чи лікування.
-- **Modifiers:** зміна характеристик. Multiply 0.5 для Move Speed сповільнює вдвічі.
-- **Tags:** Stunned забороняє рухатися й діяти.
+- **Duration:** seconds, 0 means "until removed".
+- **Shield:** how much damage it absorbs.
+- **Tick Interval, Damage Per Tick, Heal Per Tick:** periodic damage or healing.
+- **Modifiers:** changes to stats. Multiply 0.5 for Move Speed halves the speed.
+- **Tags:** Stunned forbids moving and acting.
 
-Накладає статус ефект **Apply Status** у здібності.
+A status is applied by the **Apply Status** effect of an ability.
 
-## 5. Персонажі
+## 5. Characters
 
-Файли в `Configs/Characters`:
+The files are in `Configs/Characters`:
 
-- `PlayerCharacter`, `TrainingDummyCharacter`: здоров'я, мана, витривалість, швидкість, броня, стартові здібності та комбо.
-- `DefaultMovement`: розгін, поворот, гравітація.
+- `PlayerCharacter`, `TrainingDummyCharacter`: health, mana, stamina, speed, armor, starting abilities and combos.
+- `DefaultMovement`: acceleration, turning, gravity.
 
-Здібності зброї сюди не додавай, їх дає сама зброя.
+Do not add weapon abilities here, the weapon gives them itself.
 
-## 6. Кнопки
+## 6. Buttons
 
-Префаб `Prefabs/Characters/Player`, компонент **Player Ability Input**, список **Bindings**: дія та здібність.
+The prefab `Prefabs/Characters/Player`, component **Player Ability Input**, list **Bindings**: an action and an ability.
 
-- Вільної дії немає? Додай її в `Assets/InputSystem_Actions`, карта `Player`, і впиши як `Player/НазваДії`.
-- **Repeats While Held:** повторювати, доки кнопка натиснута.
+- No free action? Add one in `Assets/InputSystem_Actions`, map `Player`, and enter it as `Player/ActionName`.
+- **Repeats While Held:** repeat while the button is down.
 
-## 7. Перевірка
+## 7. Checking
 
-Меню **UnderWorld > Check Configs** перевіряє всі налаштування й показує помилки в Console. Запускай перед тим, як віддати роботу.
+The menu **UnderWorld > Check Configs** checks all settings and lists the mistakes in the Console. Run it before handing over your work.
 
-Зміни у файлах, зроблені під час гри, зберігаються. Тривалості, вартість і перезарядка здібності зброї почнуть діяти після повторного підбору, а стартових здібностей після перезапуску гри.
+Changes made to these files while the game runs are saved. Timings, cost and cooldown of weapon abilities take effect after the weapon is picked up again, and those of starting abilities after the game is restarted.
 
-## Коли потрібен програміст
+## When you need a programmer
 
-- Новий тип дії: удар по площі, миттєве лікування, промінь.
-- Ворог, який сам б'ється: ШІ ще немає.
-- Анімації та звуки здібностей.
+- A new kind of action: an area hit, instant healing, a beam.
+- An enemy that fights on its own: there is no AI yet.
+- Ability animations and sounds.
