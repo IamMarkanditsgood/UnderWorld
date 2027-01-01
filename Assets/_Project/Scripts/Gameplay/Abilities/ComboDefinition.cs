@@ -12,6 +12,21 @@ namespace UnderWorld.Gameplay.Abilities
 
         public IReadOnlyList<Step> Steps => _steps;
 
+        /// <summary>Checks references that the Inspector cannot enforce.</summary>
+        public void Validate()
+        {
+            foreach (Step step in _steps)
+            {
+                if (step.After == null || step.Request == null || step.Next == null)
+                {
+                    throw new InvalidOperationException($"{name}: one of the steps misses an ability.");
+                }
+                step.After.Validate();
+                step.Request.Validate();
+                step.Next.Validate();
+            }
+        }
+
         [Serializable]
         public sealed class Step
         {

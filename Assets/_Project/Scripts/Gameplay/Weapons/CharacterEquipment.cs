@@ -52,9 +52,12 @@ namespace UnderWorld.Gameplay.Weapons
         public void Equip(WeaponDefinition weapon)
         {
             if (weapon == null) throw new ArgumentNullException(nameof(weapon));
+            // A broken weapon must fail here, before only a part of its abilities is given.
+            weapon.Validate();
 
             Unequip();
             Weapon = weapon;
+            _abilities.Grant(weapon.Attack);
             foreach (AbilityDefinition ability in weapon.Abilities) _abilities.Grant(ability);
             foreach (ComboDefinition combo in weapon.Combos) _abilities.Grant(combo);
             if (weapon.HeldPrefab != null) _heldModel = Instantiate(weapon.HeldPrefab, _hand);
@@ -79,6 +82,7 @@ namespace UnderWorld.Gameplay.Weapons
 
             foreach (ComboDefinition combo in Weapon.Combos) _abilities.Revoke(combo);
             foreach (AbilityDefinition ability in Weapon.Abilities) _abilities.Revoke(ability);
+            _abilities.Revoke(Weapon.Attack);
             if (_heldModel != null) Destroy(_heldModel);
             _heldModel = null;
             Weapon = null;

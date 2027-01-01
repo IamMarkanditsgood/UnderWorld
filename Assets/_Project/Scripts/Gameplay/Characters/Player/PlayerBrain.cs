@@ -47,7 +47,7 @@ namespace UnderWorld.Gameplay.Characters.Player
 
             // Picking up a weapon still has its own action on the same button, so one press must not do both.
             bool hasInteracted = _interactionInput.Think(character.Interactor, character.AimPoint);
-            if (!hasInteracted) _weaponInput.Think(character.Equipment);
+            _weaponInput.Think(character.Equipment, character.Abilities, character.AimPoint, canPickUp: !hasInteracted);
             _abilityInput.Think(character.Abilities, character.AimPoint);
         }
     }
