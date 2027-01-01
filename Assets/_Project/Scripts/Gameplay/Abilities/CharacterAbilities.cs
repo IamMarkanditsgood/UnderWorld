@@ -104,6 +104,17 @@ namespace UnderWorld.Gameplay.Abilities
             _definitions.Remove(ability);
         }
 
+        /// <summary>Takes away every ability of the combo and the transitions between them.</summary>
+        public void Revoke(ComboDefinition combo)
+        {
+            foreach (ComboDefinition.Step step in combo.Steps)
+            {
+                Revoke(step.After);
+                Revoke(step.Request);
+                Revoke(step.Next);
+            }
+        }
+
         /// <summary>A request made while busy is remembered for a moment and repeated automatically.</summary>
         public ActivationResult TryActivate(AbilityDefinition definition, Vector3 aimPoint)
         {
