@@ -2,6 +2,7 @@ using System;
 using UnderWorld.Core.Combat;
 using UnderWorld.Gameplay.Abilities;
 using UnderWorld.Gameplay.Combat;
+using UnderWorld.Gameplay.Weapons;
 using UnityEngine;
 
 namespace UnderWorld.Gameplay.Characters
@@ -11,7 +12,7 @@ namespace UnderWorld.Gameplay.Characters
     /// The rules themselves live in the parts.
     /// </summary>
     [RequireComponent(typeof(CharacterMotor), typeof(CombatantBody), typeof(CharacterSockets))]
-    [RequireComponent(typeof(CharacterAbilities))]
+    [RequireComponent(typeof(CharacterAbilities), typeof(CharacterEquipment))]
     public sealed class Character : MonoBehaviour
     {
         private ICharacterBrain _brain;
@@ -24,6 +25,7 @@ namespace UnderWorld.Gameplay.Characters
         public CharacterMotor Motor { get; private set; }
         public CharacterSockets Sockets { get; private set; }
         public CharacterAbilities Abilities { get; private set; }
+        public CharacterEquipment Equipment { get; private set; }
 
         /// <summary>World point the character is aiming at.</summary>
         public Vector3 AimPoint { get; private set; }
@@ -38,6 +40,7 @@ namespace UnderWorld.Gameplay.Characters
             Motor = GetComponent<CharacterMotor>();
             Sockets = GetComponent<CharacterSockets>();
             Abilities = GetComponent<CharacterAbilities>();
+            Equipment = GetComponent<CharacterEquipment>();
             AimPoint = transform.position + transform.forward;
         }
 
@@ -50,6 +53,7 @@ namespace UnderWorld.Gameplay.Characters
             Combatant.Died += OnDied;
             _body.Initialize(combatant);
             Abilities.Initialize(_body, Sockets.ProjectileOrigin);
+            Equipment.Initialize(Abilities, Sockets.Weapon);
         }
 
         private void OnDestroy()
