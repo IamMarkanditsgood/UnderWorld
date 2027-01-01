@@ -1,5 +1,6 @@
 using System;
 using UnderWorld.Gameplay.Abilities;
+using UnderWorld.Gameplay.Interaction;
 using UnderWorld.Gameplay.Weapons;
 using UnityEngine;
 
@@ -10,11 +11,13 @@ namespace UnderWorld.Gameplay.Characters.Player
     /// click-to-move, only needs changes here.
     /// </summary>
     [RequireComponent(typeof(PlayerInputReader), typeof(PlayerAbilityInput), typeof(PlayerWeaponInput))]
+    [RequireComponent(typeof(PlayerInteractionInput))]
     public sealed class PlayerBrain : MonoBehaviour, ICharacterBrain
     {
         private PlayerInputReader _input;
         private PlayerAbilityInput _abilityInput;
         private PlayerWeaponInput _weaponInput;
+        private PlayerInteractionInput _interactionInput;
         private PlayerCamera _camera;
 
         private void Awake()
@@ -22,6 +25,7 @@ namespace UnderWorld.Gameplay.Characters.Player
             _input = GetComponent<PlayerInputReader>();
             _abilityInput = GetComponent<PlayerAbilityInput>();
             _weaponInput = GetComponent<PlayerWeaponInput>();
+            _interactionInput = GetComponent<PlayerInteractionInput>();
         }
 
         public void Initialize(PlayerCamera playerCamera)
@@ -41,7 +45,9 @@ namespace UnderWorld.Gameplay.Characters.Player
                 character.LookAt(aimPoint);
             }
 
-            _weaponInput.Think(character.Equipment);
+            // Picking up a weapon still has its own action on the same button, so one press must not do both.
+            bool hasInteracted = _interactionInput.Think(character.Interactor, character.AimPoint);
+            if (!hasInteracted) _weaponInput.Think(character.Equipment);
             _abilityInput.Think(character.Abilities, character.AimPoint);
         }
     }
