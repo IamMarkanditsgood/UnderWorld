@@ -8,24 +8,24 @@ namespace UnderWorld.Editor
     /// <summary>Asks a designer for a name and creates a ready weapon from an existing one.</summary>
     public sealed class NewWeaponWindow : ScriptableWizard
     {
-        [SerializeField, Tooltip("Латинськими літерами, без пробілів, напр. Halberd.")] private string _name = "";
-        [SerializeField, Tooltip("Як зброя називається у грі.")] private string _displayName = "";
-        [SerializeField, Tooltip("З якої зброї зробити копію.")] private WeaponDefinition _copyFrom;
+        [SerializeField, Tooltip("Latin letters without spaces, e.g. Halberd.")] private string _name = "";
+        [SerializeField, Tooltip("The name shown in the game.")] private string _displayName = "";
+        [SerializeField, Tooltip("The weapon to copy.")] private WeaponDefinition _copyFrom;
 
         [MenuItem("UnderWorld/New Weapon...")]
         private static void Open() => DisplayWizard<NewWeaponWindow>("New Weapon", "Create").OnWizardUpdate();
 
         private void OnWizardUpdate()
         {
-            helpString = "Створює зброю з ударами, комбо та префабами. Далі зміни її числа й модель.";
+            helpString = "Creates a weapon with its attacks, combos and prefabs. Then change its numbers and model.";
             errorString = FindMistake();
             isValid = errorString.Length == 0;
         }
 
         private string FindMistake()
         {
-            if (!WeaponCopier.IsValidName(_name)) return "Name: латинські літери без пробілів, перша велика.";
-            if (_copyFrom == null) return "Вибери зброю в Copy From, напр. Sword.";
+            if (!WeaponCopier.IsValidName(_name)) return "Name: Latin letters without spaces, starting with a capital.";
+            if (_copyFrom == null) return "Choose a weapon in Copy From, e.g. Sword.";
             return "";
         }
 
@@ -40,7 +40,7 @@ namespace UnderWorld.Editor
             }
             catch (InvalidOperationException exception)
             {
-                EditorUtility.DisplayDialog("New Weapon", $"Зброю не створено. {exception.Message}", "OK");
+                EditorUtility.DisplayDialog("New Weapon", $"The weapon was not created. {exception.Message}", "OK");
             }
         }
     }

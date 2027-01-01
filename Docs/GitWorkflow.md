@@ -1,48 +1,48 @@
-# Робота з Git
+# Working with Git
 
-Назад до [головного файлу](../CLAUDE.md). Мета: робочі гілки не ламаються, а з історії видно, що, коли й навіщо змінили.
+Back to the [main file](../CLAUDE.md). The goal: working branches never break, and the history shows what changed, when and why.
 
-## Основні гілки
+## Main branches
 
-| Гілка | Для чого |
+| Branch | Purpose |
 |---|---|
-| `dev` | Уся розробка: код, механіки, документи. Тут Mark тестує гру |
-| `main` | Основна версія гри на майбутнє. Зараз її не чіпаємо |
+| `dev` | All development: code, mechanics, documents. Mark tests the game here |
+| `main` | The main version of the game in the future. We do not touch it for now |
 
-- **У `main` нічого не зливаємо й не комітимо**, доки Mark прямо про це не попросить. Туди потрапляє лише `dev`, коли Mark вирішить, що версія готова.
-- У `dev` зміни потрапляють через pull request, прямо в неї не комітимо.
-- GitHub за замовчуванням пропонує `main` як цільову гілку, тому в кожному pull request перевіряємо, що обрано `dev`.
+- **Nothing is merged or committed to `main`** until Mark directly asks for it. Only `dev` goes there, when Mark decides that the version is ready.
+- Changes reach `dev` through a pull request, never as a direct commit.
+- GitHub suggests `main` as the target by default, so check in every pull request that `dev` is selected.
 
-## Робочі гілки
+## Working branches
 
-- **Кожна механіка має свою гілку** і свій pull request. Дві механіки в одній гілці не змішуємо.
-- Гілку створюємо від свіжої `dev`, і її pull request теж іде в `dev`.
-- Якщо механіка велика, ділимо її на кілька менших гілок, кожна з яких лишає гру робочою.
-- Якщо одна механіка потребує іншої, спершу зливаємо ту, від якої залежимо.
-- Після злиття гілку видаляємо. Для доробок створюємо нову.
+- **Every mechanic has its own branch** and its own pull request. Do not mix two mechanics in one branch.
+- Create a branch from a fresh `dev`. Its pull request also goes into `dev`.
+- Split a large mechanic into several smaller branches, each of which leaves the game working.
+- If one mechanic needs another, merge the one it depends on first.
+- Delete the branch after the merge. Create a new one for follow-up work.
 
-| Що робимо | Назва гілки | Приклад |
+| What we do | Branch name | Example |
 |---|---|---|
-| Механіка | `feature/<назва>` | `feature/player-movement` |
-| Виправлення помилки | `fix/<назва>` | `fix/double-jump` |
-| Плагін або пакет сам по собі | `package/<назва>` | `package/cinemachine` |
-| Переробка без зміни поведінки | `refactor/<назва>` | `refactor/health-events` |
-| Документи | `docs/<назва>` | `docs/enemy-design` |
-| Налаштування проєкту | `chore/<назва>` | `chore/git-lfs` |
+| Mechanic | `feature/<name>` | `feature/player-movement` |
+| Bug fix | `fix/<name>` | `fix/double-jump` |
+| A plugin or package on its own | `package/<name>` | `package/cinemachine` |
+| Refactoring without a behaviour change | `refactor/<name>` | `refactor/health-events` |
+| Documents | `docs/<name>` | `docs/enemy-design` |
+| Project settings | `chore/<name>` | `chore/git-lfs` |
 
-Назви англійською, малими літерами, через дефіс.
+Names are in English, lowercase, with hyphens.
 
-Якщо середовище саме призначає Claude назву гілки й не дає створити іншу, працюємо в призначеній, але правило лишається: одна гілка, одна механіка.
+If the environment assigns a branch name to Claude and does not allow another one, work in the assigned branch, but the rule stays: one branch, one mechanic.
 
-## Коміти
+## Commits
 
-- **Один коміт містить одну завершену думку.** Якщо опис потребує «і», це, ймовірно, два коміти.
-- Проєкт має компілюватися після кожного коміту.
-- Переробку коду й нову поведінку комітимо окремо.
-- Перед комітом переглядаємо `git diff --staged`: без випадкових змін сцен, тимчасових файлів і секретів.
-- Ассет, скрипт або папка йде в коміт разом зі своїм `.meta`.
+- **One commit holds one complete thought.** If the description needs an "and", it is probably two commits.
+- The project must compile after every commit.
+- Commit refactoring and new behaviour separately.
+- Review `git diff --staged` before a commit: no accidental scene changes, temporary files or secrets.
+- An asset, script or folder is committed together with its `.meta`.
 
-Формат: англійською, дієслово в наказовому способі, до 72 символів, без крапки. Якщо причина неочевидна, пояснюємо її в тілі коміту.
+Format: English, a verb in the imperative mood, up to 72 characters, no full stop. If the reason is not obvious, explain it in the commit body.
 
 ```text
 Add player ground movement
@@ -50,34 +50,34 @@ Fix jump triggering twice on landing
 Add Cinemachine 3.1.4 package
 ```
 
-Погано: `update`, `fix`, `changes`, `Add movement and inventory`.
+Bad: `update`, `fix`, `changes`, `Add movement and inventory`.
 
-## Плагіни та пакети
+## Plugins and packages
 
-- **Кожен плагін додаємо окремим комітом**, без ігрового коду в ньому.
-- Якщо він потрібен одній механіці, цей коміт іде в її гілці перед кодом, що його використовує. Якщо потрібен усьому проєкту, робимо окрему гілку `package/...`.
-- У повідомленні пишемо назву й версію, у тілі навіщо він потрібен.
-- Для пакетів Unity комітимо разом `Packages/manifest.json` і `Packages/packages-lock.json`.
-- Оновлення та видалення плагіна теж окремі коміти.
-- Репозиторій публічний, тому перед додаванням перевіряємо ліцензію. Платні ассети з Asset Store сюди не комітимо.
+- **Every plugin is added in a separate commit**, without any game code in it.
+- If a single mechanic needs it, the commit goes into that mechanic's branch, before the code that uses it. If the whole project needs it, create a separate `package/...` branch.
+- The message states the name and the version, and the body says why it is needed.
+- For Unity packages, commit `Packages/manifest.json` and `Packages/packages-lock.json` together.
+- Updating and removing a plugin are also separate commits.
+- The repository is public, so check the licence before adding anything. Do not commit paid Asset Store assets.
 
 ## Pull request
 
-1. Гілка запушена, зміни відповідають одній задачі, цільова гілка `dev`.
-2. В описі: що змінилося, як перевірити у грі, що не перевірено.
-3. Чеклист із [UnityGuide.md](UnityGuide.md) пройдено, документи механіки оновлено.
-4. Зливає Mark або Claude на його пряме прохання.
-5. Зливаємо через **Create a merge commit**, а не squash, щоб окремі коміти лишилися в історії.
+1. The branch is pushed, the changes match one task, the target branch is `dev`.
+2. The description, in English, says what changed, how to check it in the game and what was not checked.
+3. The checklist in [UnityGuide.md](UnityGuide.md) is done, and the mechanic's documents are updated.
+4. Mark merges it, or Claude at Mark's direct request.
+5. Use **Create a merge commit**, not a squash, so that the individual commits stay in the history.
 
-## Сцени та префаби
+## Scenes and prefabs
 
-- Одну сцену не змінюємо у двох гілках одночасно: такі конфлікти важко розв'язати.
-- Механіку збираємо у власному префабі, а в сцену додаємо вже готовий.
-- Конфлікт у сцені чи префабі розв'язуємо через Smart Merge (UnityYAMLMerge) і перевіряємо в редакторі.
+- Do not change one scene in two branches at the same time: such conflicts are hard to resolve.
+- Build a mechanic in its own prefab and add the finished prefab to the scene.
+- Resolve a conflict in a scene or a prefab with Smart Merge (UnityYAMLMerge) and check it in the editor.
 
-## Чого не робимо
+## What we do not do
 
-- Не переписуємо історію `main`, `dev` і чужих гілок, без `push --force` у них.
-- Не комітимо зламаний код, щоб «потім виправити».
-- Не комітимо `Library`, `Temp`, `Logs`, `UserSettings`, збірки, ключі й паролі.
-- Помилку в `main` чи `dev` виправляємо новим комітом або `git revert`.
+- Do not rewrite the history of `main`, `dev` or other people's branches, and do not `push --force` to them.
+- Do not commit broken code to "fix it later".
+- Do not commit `Library`, `Temp`, `Logs`, `UserSettings`, builds, keys or passwords.
+- Fix a mistake in `main` or `dev` with a new commit or `git revert`.

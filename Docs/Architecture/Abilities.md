@@ -1,35 +1,35 @@
-# Архітектура здібностей
+# Ability architecture
 
-Назад до [головного файлу](../../CLAUDE.md). Персонаж описаний окремо: [Character.md](Character.md). Загальні правила коду: [UnityGuide.md](../UnityGuide.md).
+Back to the [main file](../../CLAUDE.md). The character is described separately: [Character.md](Character.md). General code rules: [UnityGuide.md](../UnityGuide.md).
 
-Кожна здібність, від удару мечем до вогняної кулі, збирається з двох частин: **доставки** (як вона досягає цілі) та **ефектів** (що робить із ціллю). Гравець і NPC користуються тим самим компонентом `CharacterAbilities`. Різниться лише те, хто його викликає: кнопка, ШІ чи подія гри.
+Every ability, from a sword slash to a fireball, is built from two parts: a **delivery** (how it reaches the target) and **effects** (what it does to the target). The player and NPCs use the same `CharacterAbilities` component. The only difference is who calls it: a button, AI or a game event.
 
-Як міняти цю схему, написано в розділі [Зміни схеми](#зміни-схеми).
+How to change this design is described in [Design changes](#design-changes).
 
-## Правила, які не порушуємо
+## Rules we do not break
 
-1. Здібність = доставка + ефекти. Меч, лук і магія відрізняються даними та модулями, а не окремими гілками класів.
-2. `AbilityDefinition` спільний для всіх і під час гри не змінюється. Перезарядка, мана й тривалість статусів у кожного персонажа свої.
-3. Запит іде прямим викликом `TryActivate`, а результат розходиться подіями. Анімація, звук та інтерфейс лише слухають.
-4. Стан персонажа тримає `Combatant`. Здібності його змінюють через методи, а не напряму.
-5. Здібності не рухають персонажа й не програють анімації самі, а звертаються до його компонентів.
-6. Новий спосіб дії означає новий клас-нащадок, а не зміну наявних.
+1. Ability = delivery + effects. A sword, a bow and magic differ in data and modules, not in separate class branches.
+2. An `AbilityDefinition` is shared by everyone and never changes during play. Cooldowns, mana and status durations belong to each character.
+3. A request is a direct `TryActivate` call, and the result spreads through events. Animation, sound and UI only listen.
+4. `Combatant` holds the character's state. Abilities change it through methods, not directly.
+5. Abilities do not move the character or play animations themselves, they ask its components.
+6. A new way of acting means a new subclass, not a change to the existing ones.
 
-## З чого складається здібність
+## What an ability is made of
 
-Шар Gameplay.
+The Gameplay layer.
 
 ```mermaid
 classDiagram
     direction TB
     class PlayerAbilityInput {
-        кнопка викликає здібність
+        a button calls an ability
     }
     class NpcAbilityBrain {
-        ШІ обирає здібність і ціль
+        AI chooses an ability and a target
     }
     class AbilityTrigger {
-        подія гри, напр. отримав удар
+        a game event, e.g. took a hit
     }
     class CharacterAbilities {
         +Grant(definition)
@@ -37,13 +37,13 @@ classDiagram
         +TryActivate(definition, aim) Result
         +Release(definition)
         +Cancel()
-        події Started, Hit, Finished, Cancelled
+        events Started, Hit, Finished, Cancelled
     }
     class AbilitySet {
         <<Core>>
     }
     class AbilityPresenter {
-        анімація, звук, VFX
+        animation, sound, VFX
     }
     class AbilityDefinition {
         <<ScriptableObject>>
@@ -62,13 +62,13 @@ classDiagram
         +Apply(context, target)
     }
     class StatusDefinition {
-        баф, дебаф, щит
+        buff, debuff, shield
     }
     PlayerAbilityInput --> CharacterAbilities : TryActivate
     NpcAbilityBrain --> CharacterAbilities : TryActivate
     AbilityTrigger --> CharacterAbilities : TryActivate
     CharacterAbilities --> AbilitySet
-    AbilityPresenter ..> CharacterAbilities : слухає події
+    AbilityPresenter ..> CharacterAbilities : listens to events
     CharacterAbilities --> "0..*" AbilityDefinition
     AbilityDefinition *-- "1" AbilityDelivery
     AbilityDefinition *-- "1..*" AbilityEffect
@@ -85,17 +85,17 @@ classDiagram
     ApplyStatusEffect --> StatusDefinition
 ```
 
-Суцільна стрілка означає «використовує», пунктирна «слухає події», ромб «складається з», порожній трикутник «є різновидом».
+A solid arrow means "uses", a dashed one "listens to events", a diamond "consists of", an empty triangle "is a kind of".
 
-**Заплановано, але ще не написано:** `HitscanDelivery`, `AreaDelivery`, `HealEffect`, `AbilityTrigger`, `NpcAbilityBrain` і режим `Channel`. Першим п'яти здібностям вони не потрібні, додаємо їх разом із першою механікою, що їх використовує.
+**Planned but not written yet:** `HitscanDelivery`, `AreaDelivery`, `HealEffect`, `AbilityTrigger`, `NpcAbilityBrain` and the `Channel` mode. The first five abilities do not need them, so each is added together with the first mechanic that uses it.
 
-Доставка також має фільтр цілей: ворог, союзник або сам персонаж. Тому лікування не влучить у ворога, а власна вогняна куля не зачепить союзника, якщо так налаштовано.
+An ability also has a target filter: an enemy, an ally or the character itself. So healing does not hit an enemy, and your own fireball does not hurt an ally, if it is set up that way.
 
-Зброя (`WeaponDefinition`) дає свої здібності й комбо, поки персонаж її тримає. Основний удар зброї (`Attack`) викликає `PlayerWeaponInput`, тому нова зброя не потребує нової кнопки. Якщо ту саму здібність дають і персонаж, і зброя, вона зникає лише тоді, коли її забрали обидва. Деталі: [Зброя](../Game/Mechanics.md#зброя-підбір-і-викидання).
+A weapon (`WeaponDefinition`) gives its abilities and combos while the character holds it. Its main attack (`Attack`) is called by `PlayerWeaponInput`, so a new weapon does not need a new button. If both the character and the weapon give the same ability, it disappears only when both have taken it back. Details: [Weapons](../Game/Mechanics.md#weapons-pick-up-and-drop).
 
-## Що зберігає персонаж
+## What the character stores
 
-Шар Core: чистий C# без сцени, тому правила перевіряються тестами.
+The Core layer: plain C# without a scene, so the rules are covered by tests.
 
 ```mermaid
 classDiagram
@@ -116,17 +116,17 @@ classDiagram
         +Heal(amount)
         +AddStatus(status)
         +RemoveStatus(id)
-        події Damaged, Died
+        events Damaged, Died
     }
     class CombatantBody {
         <<Gameplay>>
-        колайдер у сцені
+        a collider in the scene
     }
     class Health {
         Current, Max
     }
     class Resources {
-        мана, витривалість
+        mana, stamina
         +CanPay(cost)
         +TryPay(cost)
         +Restore()
@@ -137,17 +137,17 @@ classDiagram
         Armor, DamageTaken
     }
     class StatusCollection {
-        активні статуси
+        active statuses
     }
     class Status {
         TimeLeft, Stacks, ShieldLeft
     }
     class StatusSpec {
-        незмінні правила статусу
+        immutable rules of a status
         Tags, Modifiers, Shield
     }
     AbilitySet *-- "0..*" Ability
-    AbilitySet --> Combatant : перевірити й списати вартість
+    AbilitySet --> Combatant : check and pay the cost
     CombatantBody --> Combatant
     Combatant *-- Health
     Combatant *-- Resources
@@ -155,68 +155,68 @@ classDiagram
     Combatant *-- StatusCollection
     StatusCollection *-- "0..*" Status
     Status --> StatusSpec
-    StatusCollection ..> Stats : накладає модифікатори
+    StatusCollection ..> Stats : applies modifiers
 ```
 
-- **Шкода.** `TakeDamage` спершу віднімає броню, потім множить на `DamageTaken`, потім шкоду вбирає щит зі статусу, і лише решта йде у `Health`. Періодична шкода від статусів броню ігнорує.
-- **Бафи й дебафи.** Це один клас `Status`. Відрізняються вони числами та тегами: `Stunned` забороняє здібності, `Burning` позначає горіння, а періодичну шкоду й лікування задають числа статусу: `DamagePerTick`, `HealPerTick`, `TickInterval`. Окремого ефекту для цього немає.
-- **Блок щитом.** Статус зменшує характеристику `DamageTaken`, тобто множник отриманої шкоди.
-- **Цілі без здібностей.** Ящик або двері можуть мати `Combatant` без `CharacterAbilities`, тоді їх можна зламати. Їхні статуси оновлює `CombatantBody`.
+- **Damage.** `TakeDamage` first subtracts armor, then multiplies by `DamageTaken`, then a shield from a status absorbs the damage, and only the rest reaches `Health`. Periodic damage from statuses ignores armor.
+- **Buffs and debuffs.** They are one class, `Status`. They differ in numbers and tags: `Stunned` forbids abilities, `Burning` marks burning, and periodic damage and healing are set by the numbers of the status: `DamagePerTick`, `HealPerTick`, `TickInterval`. There is no separate effect for that.
+- **Shield block.** The status lowers the `DamageTaken` stat, the multiplier of received damage.
+- **Targets without abilities.** A crate or a door can have a `Combatant` without `CharacterAbilities`, which makes it breakable. `CombatantBody` updates its statuses.
 
-## Як проходить активація
+## How an activation goes
 
 ```mermaid
 sequenceDiagram
-    participant I as Кнопка або ШІ
+    participant I as Button or AI
     participant C as CharacterAbilities
-    participant S as AbilitySet і Ability
+    participant S as AbilitySet and Ability
     participant D as ProjectileDelivery
-    participant E as Ефекти
-    participant T as Combatant цілі
+    participant E as Effects
+    participant T as Combatant of the target
     I->>C: TryActivate
     C->>S: TryActivate
-    Note over S: перевіряє перезарядку, ману,<br/>заборони та зайнятість
+    Note over S: checks cooldown, mana,<br/>prohibitions and being busy
     S-->>C: Result
-    C-->>I: так або причина відмови
-    Note over C: подія Started: анімація, звук
-    Note over S: замах минув: списати ману,<br/>почати перезарядку
-    S-->>C: фаза Active
+    C-->>I: success or the reason of refusal
+    Note over C: Started event: animation, sound
+    Note over S: windup is over: pay mana,<br/>start the cooldown
+    S-->>C: Active phase
     C->>D: Execute
-    Note over D: куля летить і влучає
+    Note over D: the projectile flies and hits
     D->>E: Apply
     E->>T: TakeDamage
     E->>T: AddStatus
-    D-->>C: подія Hit
-    S-->>C: фази минули
-    Note over C: подія Finished: персонаж вільний
+    D-->>C: Hit event
+    S-->>C: the phases are over
+    Note over C: Finished event: the character is free
 ```
 
-Для ШІ або пастки схема та сама, змінюється лише перший учасник. `AbilityTrigger` дає реактивні здібності, наприклад «отримав удар, увімкнув щит», і викликає `TryActivate` напряму, поза мозком.
+For AI or a trap the sequence is the same, only the first participant changes. `AbilityTrigger` provides reactive abilities, such as "took a hit, raised a shield", and calls `TryActivate` directly, outside the brain.
 
-### Фази
+### Phases
 
 ```mermaid
 stateDiagram-v2
     direction LR
     [*] --> Idle
     Idle --> Windup : TryActivate
-    Windup --> Active : замах минув
+    Windup --> Active : windup is over
     Active --> Recovery
-    Recovery --> Idle : завершено
-    Windup --> Idle : перервали, без втрат
+    Recovery --> Idle : finished
+    Windup --> Idle : interrupted, nothing spent
 ```
 
-- **Вартість** перевіряється на старті, а списується на вході в Active. Якщо мани вже не вистачає, здібність скасовується.
-- **Перезарядка** іде окремим таймером від початку Active.
-- **Hold і Channel** тримають Active, доки кнопку не відпустять: блок щитом, промінь, лікування з підтримкою.
-- **Миттєва здібність** має нульові тривалості фаз.
-- **Одночасно** персонаж виконує одну здібність із фазами. Миттєві її не переривають. Запит під час іншої дії запам'ятовується на мить (зараз 0,25 секунди) і виконується, щойно персонаж звільниться.
-- **На ходу** можна бити, стріляти й чаклувати. `MoveSpeed` здібності: 1 не сповільнює, 0 зупиняє. Діє від замаху до кінця Recovery як тимчасовий модифікатор у `Stats`.
-- **Приголомшення і смерть** забороняють нові здібності та скасовують поточну.
+- **The cost** is checked at the start and paid on entering Active. If there is no longer enough mana, the ability is cancelled.
+- **The cooldown** is a separate timer that starts with Active.
+- **Hold and Channel** keep Active until the button is released: a shield block, a beam, sustained healing.
+- **An instant ability** has zero phase durations.
+- **At one time** a character performs one ability with phases. Instant ones do not interrupt it. A request made during another action is remembered for a moment (currently 0.25 seconds) and performed as soon as the character is free.
+- **On the move** the character can hit, shoot and cast. `MoveSpeed` of an ability: 1 does not slow down, 0 stops. It applies from the windup to the end of Recovery as a temporary modifier in `Stats`.
+- **Stun and death** forbid new abilities and cancel the current one.
 
-## Комбо та серії ударів
+## Combos and attack series
 
-Кожен удар серії є звичайною здібністю зі своєю шкодою й анімацією. `ComboDefinition` лише описує переходи.
+Each attack of a series is an ordinary ability with its own damage and animation. `ComboDefinition` only describes the transitions.
 
 ```mermaid
 classDiagram
@@ -224,91 +224,91 @@ classDiagram
     class ComboTracker {
         <<Core>>
         +Resolve(request) Ability
-        пам'ятає крок і час
+        remembers the step and the time
     }
     class CharacterAbilities {
-        TryActivate спершу питає,
-        чи триває комбо
+        TryActivate first asks
+        whether a combo is going on
     }
     class ComboDefinition {
         <<ScriptableObject>>
-        Steps, один або більше
+        Steps, one or more
         After, Request, Next, Window
     }
     CharacterAbilities --> ComboTracker
     CharacterAbilities --> ComboDefinition
 ```
 
-| Поле кроку | Що означає |
+| Step field | Meaning |
 |---|---|
-| `After` | після якого удару |
-| `Request` | який запит прийшов |
-| `Next` | що виконати |
-| `Window` | скільки часу на це є |
+| `After` | after which attack |
+| `Request` | which request came |
+| `Next` | what to perform |
+| `Window` | how much time there is for it |
 
 ```mermaid
 flowchart LR
-    s1["Удар 1"] -->|знову меч| s2["Удар 2"] -->|знову меч| s3["Удар 3"]
-    s2 -.->|вогняний шар| f["Вогняний удар<br/>приклад на майбутнє"]
+    s1["Attack 1"] -->|sword again| s2["Attack 2"] -->|sword again| s3["Attack 3"]
+    s2 -.->|fireball| f["Fire strike<br/>an example for the future"]
 ```
 
-Серія одним мечем і комбо з різних здібностей працюють однаково, тому нове комбо додається ассетом, без коду. Вікно відкривається в Recovery попереднього удару, і наступний удар обриває це повернення в стійку. Якщо вікно минуло, серія починається з першого удару. NPC користується тими самими комбо.
+A series with one sword and a combo of different abilities work the same way, so a new combo is added as an asset, without code. The window opens in the Recovery of the previous attack, and the next attack cuts this return to the stance short. If the window has passed, the series starts from the first attack. NPCs use the same combos.
 
-## Перші п'ять здібностей
+## The first five abilities
 
-| Здібність | Запуск | Доставка | Ефекти | Особливість |
+| Ability | Activation | Delivery | Effects | Note |
 |---|---|---|---|---|
-| Бій мечем | Press | Melee | Шкода | Серія з 3 ударів через `ComboDefinition` |
-| Стрільба з лука | Press | Projectile | Шкода | Натягування тятиви є фазою Windup |
-| Вогняний шар | Press | Projectile | Шкода + статус «горіння» | Витрачає ману |
-| Щит | Hold | Self | Статус «блок» | Діє, доки тримаєш кнопку. Виглядає як напівпрозорий купол навколо персонажа й захищає з усіх боків |
-| Прискорення | Press | Self | Телепорт | Миттєве переміщення на коротку відстань |
+| Sword fighting | Press | Melee | Damage | A series of 3 attacks through `ComboDefinition` |
+| Bow shot | Press | Projectile | Damage | Drawing the bow is the Windup phase |
+| Fireball | Press | Projectile | Damage + "burning" status | Spends mana |
+| Shield | Hold | Self | "Blocking" status | Works while the button is held. Looks like a translucent dome around the character and protects from all sides |
+| Dash | Press | Self | Teleport | Instant movement over a short distance |
 
-Телепорт іде в напрямку руху, а якщо персонаж стоїть, то в бік прицілу. Крізь стіни він не проходить: персонаж з'являється в останній вільній точці перед перешкодою. Крізь ворогів проходить.
+The teleport goes in the direction of movement, or towards the aim if the character stands still. It does not pass through walls: the character appears at the last free spot before the obstacle. It does pass through enemies.
 
-## Інші приклади за тією ж схемою
+## Other examples of the same design
 
-| Здібність | Запуск | Доставка | Ефекти |
+| Ability | Activation | Delivery | Effects |
 |---|---|---|---|
-| Лікування себе | Press | Self | Лікування |
-| Магічний щит | Press | Self | Статус «щит», що вбирає шкоду |
-| Баф швидкості | Press | Self | Статус: швидкість більша |
-| Отруйна хмара | Press | Area | Статус «отрута» |
-| Удар списом | Press | Melee, вузька й довга зона | Шкода |
-| Постріл із рушниці | Press | Hitscan | Шкода + відштовхування |
+| Self-heal | Press | Self | Heal |
+| Magic shield | Press | Self | "Shield" status that absorbs damage |
+| Speed buff | Press | Self | Status: higher speed |
+| Poison cloud | Press | Area | "Poison" status |
+| Spear thrust | Press | Melee, a narrow and long area | Damage |
+| Shotgun blast | Press | Hitscan | Damage + knockback |
 
-Це ілюстрація можливостей схеми, а не список затверджених здібностей.
+This illustrates what the design allows and is not a list of approved abilities.
 
-## Як додати нову здібність
+## How to add a new ability
 
-Покроково для дизайнера: [DesignerGuide.md](../DesignerGuide.md).
+Step by step for a designer: [DesignerGuide.md](../DesignerGuide.md).
 
-1. **З наявних частин:** створити ассет `AbilityDefinition`, обрати доставку й ефекти, виставити числа. Код не потрібен.
-2. **З новою поведінкою:** написати один клас-нащадок `AbilityDelivery` або `AbilityEffect`. Решта системи не змінюється.
-3. **Дати персонажу:** додати здібність чи комбо у стартові списки його `CharacterDefinition`, видати зброєю або викликати `Grant` під час гри.
-4. **Призначити виклик:** кнопку для гравця або умову для ШІ, наприклад «лікуватися, коли здоров'я нижче 30%».
+1. **From existing parts:** create an `AbilityDefinition` asset, choose the delivery and effects, set the numbers. No code is needed.
+2. **With new behaviour:** write one subclass of `AbilityDelivery` or `AbilityEffect`. The rest of the system does not change.
+3. **Give it to a character:** add the ability or combo to the starting lists of its `CharacterDefinition`, give it with a weapon or call `Grant` during play.
+4. **Assign the call:** a button for the player or a condition for AI, such as "heal when health is below 30%".
 
-Як здібності звертаються до руху, прицілу й анімації, описано в розділі [Стик зі здібностями](Character.md#стик-зі-здібностями).
+How abilities use movement, aiming and animation is described in [Working with abilities](Character.md#working-with-abilities).
 
-## Припущення
+## Assumptions
 
-- Гра одиночна. Мультиплеєр у схему не закладено.
-- Серія меча з 3 ударів, щит на утриманні кнопки та правила телепорту є припущеннями, які Mark може змінити.
-- Кнопки прототипу описані в розділі [Керування](../Game/Mechanics.md#керування).
-- Інвентар, набої та поведінка ШІ є окремими механіками. Вони під'єднуються через `Grant` і `TryActivate`.
-- Доставка й ефекти зберігаються всередині ассета через `SerializeReference`, з невеликим власним меню вибору типу в інспекторі.
+- The game is single-player. The design does not provide for multiplayer.
+- The sword series of 3 attacks, the shield on a held button and the teleport rules are assumptions that Mark can change.
+- The prototype buttons are described in [Controls](../Game/Mechanics.md#controls).
+- The inventory, loadouts and AI behaviour are separate mechanics. They connect through `Grant` and `TryActivate`.
+- The delivery and effects are stored inside the asset through `SerializeReference`, with a small custom type menu in the Inspector.
 
-## Зміни схеми
+## Design changes
 
-- Перед роботою зі здібностями звіряйся з цим файлом. Код і схема мають збігатися.
-- Дрібне уточнення (нове поле, назва методу) внось у файл у тому самому pull request, що й код.
-- Зміну меж між частинами або розділу «Правила, які не порушуємо» спершу погоджує Mark.
-- Кожну погоджену зміну записуй рядком у журнал.
+- Check this file before working on abilities. The code and the design must match.
+- Put a small clarification (a new field, a method name) into this file in the same pull request as the code.
+- Agree a change to the boundaries between parts or to "Rules we do not break" with Mark first.
+- Record every agreed change as a row in the log.
 
-| Дата | Що змінилося | Чому |
+| Date | What changed | Why |
 |---|---|---|
-| 2027-01-01 | Перша версія схеми | Погоджена основа прототипу |
-| 2027-01-01 | Правила статусу винесені в `StatusSpec`, додано множник `DamageTaken` | Так зроблено в ядрі бою, блок щитом зменшує отриману шкоду |
-| 2027-01-01 | Позначено заплановані частини, додано `KnockbackEffect`, уточнено запам'ятовування натискань і напрямок телепорту | Так зроблено в коді здібностей |
-| 2027-01-01 | Удари мечем дає підібраний меч, а не стартовий список персонажа | Mark попросив підбір і викидання меча |
-| 2027-01-01 | Кнопка атаки викликає `Attack` зброї в руках, видачі здібностей рахуються | Нова зброя додається без коду й не забирає здібностей персонажа |
+| 2027-01-01 | First version of the design | The agreed base of the prototype |
+| 2027-01-01 | Status rules moved to `StatusSpec`, the `DamageTaken` multiplier added | This is how the combat core is built, a shield block lowers received damage |
+| 2027-01-01 | Planned parts marked, `KnockbackEffect` added, request buffering and teleport direction clarified | This is how the ability code works |
+| 2027-01-01 | Sword attacks come from a picked-up sword, not from the character's starting list | Mark asked for picking up and dropping the sword |
+| 2027-01-01 | The attack button calls `Attack` of the held weapon, ability grants are counted | A new weapon is added without code and does not take away the character's abilities |
