@@ -169,6 +169,19 @@ namespace UnderWorld.Tests.Abilities
             Assert.AreEqual(1, _log.FindAll(entry => entry == "cancelled").Count);
         }
 
+        [Test]
+        public void Revoke_CancelsCurrent_AndForbidsNextUse()
+        {
+            Ability slash = Grant(new AbilitySpec("slash", active: 1f, moveSpeed: 0.5f));
+            _set.TryActivate(slash);
+
+            Assert.IsTrue(_set.Revoke(slash));
+
+            Assert.IsNull(_set.Current);
+            Assert.AreEqual(4f, _owner.Stats.Get(StatType.MoveSpeed));
+            Assert.AreEqual(ActivationResult.NotGranted, _set.TryActivate(slash));
+        }
+
         private Ability Grant(AbilitySpec spec)
         {
             var ability = new Ability(spec);
