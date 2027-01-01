@@ -1,6 +1,7 @@
 using System.Collections;
 using UnderWorld.Gameplay.Characters;
 using UnderWorld.Gameplay.Characters.Player;
+using UnderWorld.Gameplay.Interaction;
 using UnityEngine;
 
 namespace UnderWorld.Bootstrap
@@ -11,6 +12,7 @@ namespace UnderWorld.Bootstrap
     public sealed class PrototypeBootstrap : MonoBehaviour
     {
         [SerializeField] private PlayerCamera _playerCamera;
+        [SerializeField] private InteractionPrompt _interactionPrompt;
         [SerializeField] private CharacterDefinition _playerDefinition;
         [SerializeField] private Transform _playerSpawn;
         [SerializeField] private CharacterDefinition _dummyDefinition;
@@ -24,6 +26,7 @@ namespace UnderWorld.Bootstrap
             Character player = Spawn(_playerDefinition, _playerSpawn);
             player.GetComponent<PlayerBrain>().Initialize(_playerCamera);
             _playerCamera.Follow(player.transform);
+            _interactionPrompt.Initialize(player.GetComponent<InteractionFocus>());
 
             foreach (Transform spawn in _dummySpawns) SpawnDummy(spawn);
         }
