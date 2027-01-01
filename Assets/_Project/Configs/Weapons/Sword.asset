@@ -15,7 +15,7 @@ MonoBehaviour:
   _displayName: Sword
   _heldPrefab: {fileID: 610000000000000000, guid: 6bdcfe55531ddbd1d46a8a4668a705fe, type: 3}
   _pickupPrefab: {fileID: 620000000000000003, guid: df4e5b413dddd7792ac32fb325ae4c42, type: 3}
-  _abilities:
-  - {fileID: 11400000, guid: 4255c118ba55656fdcb9836cbe394d8e, type: 2}
+  _attack: {fileID: 11400000, guid: 4255c118ba55656fdcb9836cbe394d8e, type: 2}
+  _abilities: []
   _combos:
   - {fileID: 11400000, guid: f7680e192dd8527767193abdcf667285, type: 2}

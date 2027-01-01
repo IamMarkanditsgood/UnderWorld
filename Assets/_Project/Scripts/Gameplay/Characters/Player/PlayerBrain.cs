@@ -41,7 +41,7 @@ namespace UnderWorld.Gameplay.Characters.Player
                 character.LookAt(aimPoint);
             }
 
-            _weaponInput.Think(character.Equipment);
+            _weaponInput.Think(character.Equipment, character.Abilities, character.AimPoint);
             _abilityInput.Think(character.Abilities, character.AimPoint);
         }
     }
