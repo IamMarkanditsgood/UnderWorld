@@ -9,9 +9,7 @@ using UnityEngine;
 
 namespace UnderWorld.Editor
 {
-    /// <summary>
-    /// Finds mistakes in configs before the game runs. Messages are in Ukrainian because designers read them.
-    /// </summary>
+    /// <summary>Finds mistakes in configs before the game runs. Designers read the messages, so they are plain.</summary>
     public static class ConfigChecker
     {
         [MenuItem("UnderWorld/Check Configs")]
@@ -28,8 +26,8 @@ namespace UnderWorld.Editor
             }
 
             string summary = count == 0
-                ? "Усе гаразд, помилок не знайдено."
-                : $"Знайдено помилок: {count}. Вони в Console, клік по рядку покаже потрібний ассет.";
+                ? "No mistakes found."
+                : $"Mistakes found: {count}. They are in the Console, click a line to see its asset.";
             EditorUtility.DisplayDialog("Check Configs", summary, "OK");
         }
 
@@ -57,30 +55,30 @@ namespace UnderWorld.Editor
 
         private static IEnumerable<string> CheckAbility(AbilityDefinition ability)
         {
-            if (ability.Delivery == null) yield return "не вибрано Delivery, тобто як здібність досягає цілі.";
-            if (ability.Effects.Count == 0) yield return "немає жодного ефекту в Effects, здібність нічого не зробить.";
-            if (ability.Effects.Contains(null)) yield return "в Effects є порожній рядок: вибери тип або видали його.";
-            if (ability.Targets == TargetFilter.Nobody) yield return "у Targets нікого не вибрано.";
+            if (ability.Delivery == null) yield return "Delivery is not set: choose how the ability reaches its target.";
+            if (ability.Effects.Count == 0) yield return "Effects is empty, so the ability does nothing.";
+            if (ability.Effects.Contains(null)) yield return "Effects has an empty row: choose its type or delete it.";
+            if (ability.Targets == TargetFilter.Nobody) yield return "Targets is set to nobody.";
 
-            foreach (string field in FindEmptyPartReferences(ability)) yield return $"порожнє поле {field}.";
+            foreach (string field in FindEmptyPartReferences(ability)) yield return $"the field {field} is empty.";
 
             ResourceCost cost = ability.CreateSpec().Cost;
             if (cost.Amount > 0f && !FindAll<CharacterDefinition>().Any(character => CanEverPay(character, cost)))
             {
-                yield return $"коштує {cost.Amount} {cost.Type}, але жоден персонаж стільки не має.";
+                yield return $"it costs {cost.Amount} {cost.Type}, but no character has that much.";
             }
         }
 
         private static IEnumerable<string> CheckCombo(ComboDefinition combo)
         {
-            if (combo.Steps.Count == 0) yield return "немає жодного кроку в Steps.";
+            if (combo.Steps.Count == 0) yield return "Steps is empty.";
 
             for (int i = 0; i < combo.Steps.Count; i++)
             {
                 ComboDefinition.Step step = combo.Steps[i];
                 if (step.After == null || step.Request == null || step.Next == null)
                 {
-                    yield return $"у кроці {i} заповнені не всі поля After, Request, Next.";
+                    yield return $"step {i} needs all of After, Request and Next.";
                 }
             }
         }
@@ -90,29 +88,29 @@ namespace UnderWorld.Editor
             StatusSpec spec = status.Spec;
             if (spec.TickInterval <= 0f && (spec.DamagePerTick > 0f || spec.HealPerTick > 0f))
             {
-                yield return "є Damage Per Tick або Heal Per Tick, але Tick Interval дорівнює 0, тому вони не діють.";
+                yield return "Damage Per Tick and Heal Per Tick do nothing while Tick Interval is 0.";
             }
 
             if (FindAll<StatusDefinition>().Any(other => other != status && other.name == status.name))
             {
-                yield return "є інший статус із такою самою назвою, гра їх сплутає.";
+                yield return "another status has the same name, and the game will confuse them.";
             }
         }
 
         private static IEnumerable<string> CheckWeapon(WeaponDefinition weapon)
         {
-            if (weapon.Attack == null) yield return "не вибрано Attack, зброя не зможе бити.";
-            if (weapon.Abilities.Contains(null)) yield return "в Abilities є порожній рядок.";
-            if (weapon.Combos.Contains(null)) yield return "у Combos є порожній рядок.";
-            if (weapon.HeldPrefab == null) yield return "не вибрано Held Prefab, зброї не буде видно в руці.";
+            if (weapon.Attack == null) yield return "Attack is not set, so the weapon cannot attack.";
+            if (weapon.Abilities.Contains(null)) yield return "Abilities has an empty row.";
+            if (weapon.Combos.Contains(null)) yield return "Combos has an empty row.";
+            if (weapon.HeldPrefab == null) yield return "Held Prefab is not set, so the weapon is invisible in the hand.";
 
             if (weapon.PickupPrefab == null)
             {
-                yield return "не вибрано Pickup Prefab, викинута зброя зникне.";
+                yield return "Pickup Prefab is not set, so a dropped weapon disappears.";
             }
             else if (weapon.PickupPrefab.Weapon != weapon)
             {
-                yield return $"префаб {weapon.PickupPrefab.name} дає іншу зброю: вибери цю в його полі Weapon.";
+                yield return $"the prefab {weapon.PickupPrefab.name} gives another weapon: choose this one in its Weapon field.";
             }
 
             if (weapon.Attack == null) yield break;
@@ -121,16 +119,16 @@ namespace UnderWorld.Editor
             {
                 if (combo != null && combo.Steps.All(step => step.After != weapon.Attack))
                 {
-                    yield return $"комбо {combo.name} не починається з Attack, тому серії не буде.";
+                    yield return $"the combo {combo.name} does not start from Attack, so it never begins.";
                 }
             }
         }
 
         private static IEnumerable<string> CheckCharacter(CharacterDefinition character)
         {
-            if (character.Prefab == null) yield return "не вибрано Prefab.";
-            if (character.StartingAbilities.Contains(null)) yield return "у Starting Abilities є порожній рядок.";
-            if (character.StartingCombos.Contains(null)) yield return "у Starting Combos є порожній рядок.";
+            if (character.Prefab == null) yield return "Prefab is not set.";
+            if (character.StartingAbilities.Contains(null)) yield return "Starting Abilities has an empty row.";
+            if (character.StartingCombos.Contains(null)) yield return "Starting Combos has an empty row.";
         }
 
         private static bool CanEverPay(CharacterDefinition character, ResourceCost cost) =>
