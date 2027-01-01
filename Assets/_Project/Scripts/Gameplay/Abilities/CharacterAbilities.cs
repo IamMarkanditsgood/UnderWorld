@@ -23,6 +23,11 @@ namespace UnderWorld.Gameplay.Abilities
         private readonly Dictionary<Ability, AbilityContext> _activeContexts =
             new Dictionary<Ability, AbilityContext>();
 
+        // The character itself and its weapon can give the same ability, so it stays until all of them take it back.
+        private readonly Dictionary<AbilityDefinition, int> _grantCounts = new Dictionary<AbilityDefinition, int>();
+        private readonly Dictionary<ComboDefinition, GrantedCombo> _grantedCombos =
+            new Dictionary<ComboDefinition, GrantedCombo>();
+
         private CombatantBody _body;
         private Transform _muzzle;
         private AbilitySet _set;
@@ -66,15 +71,21 @@ namespace UnderWorld.Gameplay.Abilities
             _body.Combatant.Died += Cancel;
         }
 
+        /// <summary>Every grant needs its own <see cref="Revoke(AbilityDefinition)"/>.</summary>
         public void Grant(AbilityDefinition definition)
         {
             if (definition == null) throw new ArgumentNullException(nameof(definition), $"{name}: empty ability.");
-            if (_abilities.ContainsKey(definition)) return;
+            if (_abilities.ContainsKey(definition))
+            {
+                _grantCounts[definition]++;
+                return;
+            }
 
             definition.Validate();
             var ability = new Ability(definition.CreateSpec());
             _abilities.Add(definition, ability);
             _definitions.Add(ability, definition);
+            _grantCounts.Add(definition, 1);
             _set.Grant(ability);
         }
 
@@ -88,25 +99,50 @@ namespace UnderWorld.Gameplay.Abilities
                 Grant(step.After);
                 Grant(step.Request);
                 Grant(step.Next);
-                _combos.Add(new ComboStep(
-                    _abilities[step.After], _abilities[step.Request], _abilities[step.Next], step.Window));
             }
+
+            if (_grantedCombos.TryGetValue(combo, out GrantedCombo granted))
+            {
+                granted.Count++;
+                return;
+            }
+
+            granted = new GrantedCombo();
+            foreach (ComboDefinition.Step step in combo.Steps)
+            {
+                var comboStep = new ComboStep(
+                    _abilities[step.After], _abilities[step.Request], _abilities[step.Next], step.Window);
+                granted.Steps.Add(comboStep);
+                _combos.Add(comboStep);
+            }
+            _grantedCombos.Add(combo, granted);
         }
 
+        /// <summary>Takes back one grant. The ability is gone when nothing gives it any more.</summary>
         public void Revoke(AbilityDefinition definition)
         {
             if (!_abilities.TryGetValue(definition, out Ability ability)) return;
+            if (--_grantCounts[definition] > 0) return;
 
             if (_bufferedRequest == definition) _bufferedRequest = null;
             _set.Revoke(ability);
             _combos.Remove(ability);
+            _grantCounts.Remove(definition);
             _abilities.Remove(definition);
             _definitions.Remove(ability);
         }
 
-        /// <summary>Takes away every ability of the combo and the transitions between them.</summary>
+        /// <summary>Takes back one grant of the combo: its abilities and the transitions between them.</summary>
         public void Revoke(ComboDefinition combo)
         {
+            if (!_grantedCombos.TryGetValue(combo, out GrantedCombo granted)) return;
+
+            if (--granted.Count == 0)
+            {
+                foreach (ComboStep step in granted.Steps) _combos.Remove(step);
+                _grantedCombos.Remove(combo);
+            }
+
             foreach (ComboDefinition.Step step in combo.Steps)
             {
                 Revoke(step.After);
@@ -205,6 +241,12 @@ namespace UnderWorld.Gameplay.Abilities
             if (_set == null) return;
             _body.Combatant.Died -= Cancel;
             _projectiles.Dispose();
+        }
+
+        private sealed class GrantedCombo
+        {
+            public readonly List<ComboStep> Steps = new List<ComboStep>();
+            public int Count = 1;
         }
     }
 }

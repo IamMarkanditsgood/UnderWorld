@@ -11,6 +11,8 @@ namespace UnderWorld.Gameplay.Weapons
 
         private bool _isTaken;
 
+        public WeaponDefinition Weapon => _weapon;
+
         private void Awake()
         {
             if (_weapon == null) throw new InvalidOperationException($"{name}: weapon is not set.");

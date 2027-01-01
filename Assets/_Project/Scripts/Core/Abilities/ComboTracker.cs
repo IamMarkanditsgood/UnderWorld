@@ -24,6 +24,8 @@ namespace UnderWorld.Core.Abilities
             _steps.Add(step ?? throw new ArgumentNullException(nameof(step)));
         }
 
+        public void Remove(ComboStep step) => _steps.Remove(step);
+
         /// <summary>Forgets every step that uses the ability.</summary>
         public void Remove(Ability ability)
         {

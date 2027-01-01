@@ -101,9 +101,6 @@ MonoBehaviour:
   m_EditorClassIdentifier: 
   _actions: {fileID: -944628639613478452, guid: 052faaac586de48259a63d0c4782560b, type: 3}
   _bindings:
-  - _actionName: Player/AbilityPrimary
-    _ability: {fileID: 11400000, guid: 4255c118ba55656fdcb9836cbe394d8e, type: 2}
-    _repeatsWhileHeld: 1
   - _actionName: Player/AbilitySecondary
     _ability: {fileID: 11400000, guid: 1379bdb2d6e0f919dbe7cb1c1f9c3de4, type: 2}
     _repeatsWhileHeld: 0
