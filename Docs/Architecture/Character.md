@@ -77,7 +77,6 @@ classDiagram
     Character *-- CharacterMotor
     ICharacterMover <|.. CharacterMotor
     CharacterAbilities --> Combatant
-    CharacterMotor ..> Combatant : читає MoveSpeed
     AbilityPresenter ..> CharacterAbilities : слухає події
     AbilityPresenter --> CharacterAnimator : анімація здібності
     CharacterAnimator ..> CharacterMotor : читає швидкість
@@ -131,7 +130,7 @@ classDiagram
     NpcBrain *-- NpcAbilityBrain
 ```
 
-- **Камера** дивиться зверху під кутом, як у Diablo чи Path of Exile. Від неї залежить лише `PlayerCamera`: вона переводить WASD у напрямок у світі й дає точку прицілу під курсором.
+- **Камера** дивиться зверху під кутом, як у Diablo чи Path of Exile. Від неї залежить лише `PlayerCamera`: вона переводить WASD у напрямок у світі й дає точку прицілу під курсором. Напрямки WASD рахуються відносно екрана, камера не обертається. Точка прицілу лежить на висоті руки персонажа, тому снаряди летять горизонтально.
 - **Керування гравця:** рух на WASD, миша для прицілювання та деяких здібностей.
 - **Шлях NPC** рахує стандартна навігація Unity, але йде він через той самий `CharacterMotor`. Тому сповільнення, приголомшення й телепорт діють на NPC без окремого коду.
 - Новий тип керування, наприклад катсцена чи приручений звір, означає новий мозок без змін у персонажі.
@@ -156,8 +155,8 @@ sequenceDiagram
     opt здібність переміщує
         A-->>M: 6. TryTeleport
     end
-    C->>M: 7. Tick, один крок руху
-    M->>S: 8. Stats.Get(MoveSpeed)
+    C->>S: 7. Stats.Get(MoveSpeed)
+    C->>M: 8. Tick, один крок руху з цією швидкістю
     V-->>M: 9. читає Velocity
 ```
 
@@ -210,7 +209,7 @@ stateDiagram-v2
 ```mermaid
 flowchart TB
     spawn["Bootstrap або точка появи"] -->|"Create(definition, position)"| factory["CharacterFactory"]
-    factory -->|читає| definition["CharacterDefinition, ScriptableObject<br/>Name, Team, Prefab<br/>BaseStats, StartingAbilities"]
+    factory -->|читає| definition["CharacterDefinition, ScriptableObject<br/>DisplayName, Prefab, Combat<br/>StartingAbilities, StartingCombos"]
     definition -->|посилання| base["Character.prefab<br/>спільні частини"]
     factory -->|результат| instance["Character у сцені<br/>власне здоров'я, статуси, перезарядка"]
     base --> player["Player.prefab<br/>+ PlayerBrain"]
@@ -219,13 +218,15 @@ flowchart TB
 
 `CharacterFactory` створює об'єкт із префаба, створює `Combatant` із базових чисел, викликає `Initialize` частин і видає здібності через `Grant`.
 
-Числа лежать в ассеті, вигляд і склад частин у префабі. Ассет спільний для однакових ворогів і під час гри не змінюється.
+Команда, здоров'я, мана, швидкість і броня лежать у `CharacterDefinition.Combat` (клас `CombatantSettings`). Відчуття руху (розгін, поворот, гравітація, згасання поштовху) лежить в окремому ассеті `MovementConfig`. Вигляд і склад частин у префабі. Ассети спільні для однакових персонажів і під час гри не змінюються.
+
+Персонаж без мозку теж припустимий: він просто стоїть, як тренувальний манекен.
 
 ## Стик зі здібностями
 
 | Що | Хто робить | Як |
 |---|---|---|
-| Швидкість | `CharacterMotor` | Щокадру читає `MoveSpeed` зі `Stats`. Бафи, дебафи та сповільнення від здібності вже враховані там |
+| Швидкість | `Character` | Щокадру читає `MoveSpeed` зі `Stats` і передає в `CharacterMotor`. Бафи, дебафи та сповільнення від здібності вже враховані там |
 | Прискорення (телепорт) | `TeleportEffect` | Викликає `TryTeleport`. Рух знаходить останню вільну точку перед стіною, крізь ворогів проходить, але не зупиняється всередині них |
 | Відштовхування | Ефект здібності | Викликає `AddImpulse`. Імпульс гасне сам, стіни його зупиняють |
 | Приціл | Мозок | Передає точку у світі. Снаряд летить із руки в цю точку |
@@ -258,6 +259,7 @@ flowchart TB
 - Рух на `CharacterController`. Сили на нього не діють, тому відштовхування рахуємо самі.
 - Навігація NPC через `NavMeshAgent`, який лише рахує шлях, а позицію змінює `CharacterMotor`.
 - Базовий рух має ходьбу, біг, поворот і падіння. Стрибок і присідання: не визначено.
+- `CharacterAnimator` заплановано, він з'явиться разом із моделями.
 - Анімації не рухають персонажа (root motion вимкнено).
 - Інвентар, спорядження, взаємодія з предметами, діалоги та збереження є окремими механіками.
 
@@ -273,3 +275,4 @@ flowchart TB
 | 2027-01-01 | Перша версія схеми | Погоджена основа прототипу |
 | 2027-01-01 | Камера зверху під кутом, приціл під курсором, рух на WASD | Рішення Mark |
 | 2027-01-01 | `TryTeleport` і `AddImpulse` винесені в `ICharacterMover` | Здібності не залежать від конкретного класу руху |
+| 2027-01-01 | `BaseStats` став `Combat` типу `CombatantSettings`, додано `MovementConfig`, швидкість у рух передає `Character` | Так зроблено в коді персонажа |
