@@ -78,8 +78,8 @@ namespace UnderWorld.Gameplay.Characters
             Abilities.Tick(deltaTime);
 
             Motor.Move(_moveDirection);
-            if (Abilities.Current != null) Motor.Face(AimPoint - transform.position);
-            else if (_moveDirection != Vector3.zero) Motor.Face(_moveDirection);
+            // Facing never depends on movement: a character can walk backwards or sideways.
+            if (_brain != null && CanMove) Motor.Face(AimPoint - transform.position);
 
             // The motor always runs: a stunned or dead character still falls and gets pushed.
             Motor.Tick(deltaTime, Combatant.Stats.Get(StatType.MoveSpeed));
@@ -88,6 +88,7 @@ namespace UnderWorld.Gameplay.Characters
         /// <summary>Asks the character to move this frame. Length 1 means full speed.</summary>
         public void Move(Vector3 direction) => _moveDirection = direction;
 
+        /// <summary>Turns the character to this world point. It is also where abilities are aimed.</summary>
         public void LookAt(Vector3 aimPoint) => AimPoint = aimPoint;
 
         private void OnDied()
