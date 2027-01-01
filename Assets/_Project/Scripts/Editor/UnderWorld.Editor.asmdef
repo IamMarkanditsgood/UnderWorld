@@ -2,6 +2,7 @@
     "name": "UnderWorld.Editor",
     "rootNamespace": "UnderWorld.Editor",
     "references": [
+        "UnderWorld.Core",
         "UnderWorld.Gameplay"
     ],
     "includePlatforms": [

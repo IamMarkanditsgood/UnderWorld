@@ -16,6 +16,9 @@ namespace UnderWorld.Gameplay.Abilities
         [SerializeField, Range(1f, 360f)] private float _angle = 120f;
         [SerializeField] private LayerMask _layers = ~0;
 
+        public float Range => _range;
+        public float Angle => _angle;
+
         public override void Execute(AbilityContext context)
         {
             Vector3 center = context.Position;
