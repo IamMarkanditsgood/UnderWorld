@@ -1,0 +1,25 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: b4d9a063102d73ea7418f5563da86a39, type: 3}
+  m_Name: PlayerCharacter
+  m_EditorClassIdentifier: 
+  _displayName: Player
+  _prefab: {fileID: 887668707891716538, guid: f31541abae39cc5963752a3e7f2e3503, type: 3}
+  _combat:
+    _team: 1
+    _maxHealth: 100
+    _maxMana: 100
+    _manaPerSecond: 5
+    _maxStamina: 0
+    _staminaPerSecond: 0
+    _moveSpeed: 6
+    _armor: 0

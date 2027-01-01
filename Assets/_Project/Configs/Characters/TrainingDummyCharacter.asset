@@ -1,0 +1,25 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: b4d9a063102d73ea7418f5563da86a39, type: 3}
+  m_Name: TrainingDummyCharacter
+  m_EditorClassIdentifier: 
+  _displayName: Training Dummy
+  _prefab: {fileID: 284234491928346914, guid: 362680056d3604823e7853f3c6bb3ad5, type: 3}
+  _combat:
+    _team: 2
+    _maxHealth: 100
+    _maxMana: 0
+    _manaPerSecond: 0
+    _maxStamina: 0
+    _staminaPerSecond: 0
+    _moveSpeed: 0
+    _armor: 0
