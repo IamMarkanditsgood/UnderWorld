@@ -1,3 +1,4 @@
+using System.Collections;
 using UnderWorld.Gameplay.Characters;
 using UnderWorld.Gameplay.Characters.Player;
 using UnityEngine;
@@ -14,6 +15,7 @@ namespace UnderWorld.Bootstrap
         [SerializeField] private Transform _playerSpawn;
         [SerializeField] private CharacterDefinition _dummyDefinition;
         [SerializeField] private Transform[] _dummySpawns;
+        [SerializeField, Min(0f), Tooltip("Seconds.")] private float _dummyRespawnDelay = 3f;
 
         private readonly CharacterFactory _factory = new CharacterFactory();
 
@@ -23,7 +25,20 @@ namespace UnderWorld.Bootstrap
             player.GetComponent<PlayerBrain>().Initialize(_playerCamera);
             _playerCamera.Follow(player.transform);
 
-            foreach (Transform spawn in _dummySpawns) Spawn(_dummyDefinition, spawn);
+            foreach (Transform spawn in _dummySpawns) SpawnDummy(spawn);
+        }
+
+        private void SpawnDummy(Transform spawn)
+        {
+            Character dummy = Spawn(_dummyDefinition, spawn);
+            dummy.Died += _ => StartCoroutine(RespawnDummy(dummy, spawn));
+        }
+
+        private IEnumerator RespawnDummy(Character dead, Transform spawn)
+        {
+            yield return new WaitForSeconds(_dummyRespawnDelay);
+            Destroy(dead.gameObject);
+            SpawnDummy(spawn);
         }
 
         private Character Spawn(CharacterDefinition definition, Transform spawn) =>
