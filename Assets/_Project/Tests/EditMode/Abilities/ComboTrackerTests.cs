@@ -37,6 +37,21 @@ namespace UnderWorld.Tests.Abilities
         }
 
         [Test]
+        public void RemovedStep_NoLongerContinuesTheSeries()
+        {
+            var step = new ComboStep(_first, _blink, _second, 0.6f);
+            _combo.Add(step);
+            _set.TryActivate(_first);
+            Tick(0.2f);
+            Assert.IsTrue(_combo.TryResolve(_blink, out _));
+
+            _combo.Remove(step);
+
+            Assert.IsFalse(_combo.TryResolve(_blink, out _));
+            Assert.IsTrue(_combo.TryResolve(_first, out _));
+        }
+
+        [Test]
         public void WindowPassed_SeriesStartsOver()
         {
             _set.TryActivate(_first);
