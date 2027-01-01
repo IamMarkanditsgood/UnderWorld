@@ -1,32 +1,32 @@
-# Персонажі
+# Characters
 
-Загальна ідея гри: [GameDesign.md](GameDesign.md). Що персонажі вміють: [Mechanics.md](Mechanics.md).
+The overall idea of the game: [GameDesign.md](GameDesign.md). What characters can do: [Mechanics.md](Mechanics.md).
 
-## Список
+## List
 
-Поки що жодного персонажа не описано.
+No characters are described yet.
 
-| Персонаж | Роль (гравець, ворог, бос, NPC) | Статус |
+| Character | Role (player, enemy, boss, NPC) | Status |
 |---|---|---|
 
-Статуси ті самі, що й у механіках: Ідея, Затверджено, Реалізовано.
+The statuses are the same as for mechanics: Idea, Approved, Implemented.
 
-## Шаблон
+## Template
 
-Скопіюй блок нижче для нового персонажа й додай рядок у список. Обов'язкові лише перші три пункти.
+Copy the block below for a new character and add a row to the list. Only the first three points are required.
 
 ```markdown
-## Ім'я персонажа
+## Character name
 
-- **Статус:** Ідея
-- **Роль:**
-- **Хто це, одним реченням:**
-- **Зовнішність:**
-- **Характер і мотивація:**
-- **Стосунки з іншими:**
-- **Здібності:** (посилання на механіки з Mechanics.md)
-- **Характеристики:** (здоров'я, швидкість, шкода)
-- **Поведінка:** (для ворогів і NPC: коли спокійний, коли нападає, коли тікає)
-- **Де з'являється:**
-- **Де в проєкті:** (префаб і конфіг, заповнюється після реалізації)
+- **Status:** Idea
+- **Role:**
+- **Who it is, in one sentence:**
+- **Appearance:**
+- **Personality and motivation:**
+- **Relationships with others:**
+- **Abilities:** (links to mechanics in Mechanics.md)
+- **Stats:** (health, speed, damage)
+- **Behaviour:** (for enemies and NPCs: when calm, when attacking, when fleeing)
+- **Where it appears:**
+- **Where in the project:** (prefab and config, filled in after implementation)
 ```

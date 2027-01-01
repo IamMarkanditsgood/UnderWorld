@@ -1,21 +1,21 @@
-# Архітектура персонажа
+# Character architecture
 
-Назад до [головного файлу](../../CLAUDE.md). Здібності описані окремо: [Abilities.md](Abilities.md). Загальні правила коду: [UnityGuide.md](../UnityGuide.md).
+Back to the [main file](../../CLAUDE.md). Abilities are described separately: [Abilities.md](Abilities.md). General code rules: [UnityGuide.md](../UnityGuide.md).
 
-Гравець і NPC є тим самим персонажем `Character` з однакових частин: стан, здібності, рух і вигляд. Різниться лише **мозок**, тобто хто вирішує, що робити: кнопки гравця чи ШІ.
+The player and NPCs are the same `Character` built from the same parts: state, abilities, movement and looks. The only difference is the **brain**, which decides what to do: the player's buttons or AI.
 
-Як міняти цю схему, написано в розділі [Зміни схеми](#зміни-схеми).
+How to change this design is described in [Design changes](#design-changes).
 
-## Правила, які не порушуємо
+## Rules we do not break
 
-1. `Character` лише з'єднує частини й передає команди. Правил бою, руху чи анімації в ньому немає.
-2. Позицію персонажа змінює тільки `CharacterMotor`: ходьба, телепорт і відштовхування йдуть через нього.
-3. Анімаціями керує тільки `CharacterAnimator`.
-4. Мозок не рухає персонажа сам, а дає команди: «іди туди», «дивись сюди», «застосуй здібність».
-5. Порядок роботи частин у кадрі задає `Character`, а не черга скриптів Unity.
-6. Нова можливість персонажа є окремим компонентом, а не новим кодом у `Character`.
+1. `Character` only connects the parts and passes commands. It holds no rules of combat, movement or animation.
+2. Only `CharacterMotor` changes the character's position: walking, teleports and knockback go through it.
+3. Only `CharacterAnimator` controls animations.
+4. The brain does not move the character itself, it gives commands: "go there", "look here", "use the ability".
+5. `Character` sets the order in which the parts run in a frame, not Unity's script order.
+6. A new capability of a character is a separate component, not new code in `Character`.
 
-## З чого складається персонаж
+## What a character is made of
 
 ```mermaid
 classDiagram
@@ -33,12 +33,12 @@ classDiagram
         +Died
     }
     class CombatantBody {
-        колайдер у сцені
-        приймає влучання
+        a collider in the scene
+        receives hits
     }
     class CharacterSockets {
-        точки на моделі
-        рука, зброя, тіло
+        points on the model
+        hand, weapon, body
     }
     class CharacterAbilities {
         +Grant() Revoke()
@@ -64,12 +64,12 @@ classDiagram
         Velocity, IsGrounded
     }
     class AbilityPresenter {
-        звук та ефекти здібностей
+        sound and effects of abilities
     }
     class CharacterAnimator {
-        єдиний керує анімаціями
+        the only one to control animations
     }
-    ICharacterBrain --> Character : команди
+    ICharacterBrain --> Character : commands
     Character *-- CombatantBody
     Character *-- CharacterSockets
     Character *-- CharacterAbilities
@@ -77,18 +77,20 @@ classDiagram
     Character *-- CharacterMotor
     ICharacterMover <|.. CharacterMotor
     CharacterAbilities --> Combatant
-    AbilityPresenter ..> CharacterAbilities : слухає події
-    AbilityPresenter --> CharacterAnimator : анімація здібності
-    CharacterAnimator ..> CharacterMotor : читає швидкість
+    AbilityPresenter ..> CharacterAbilities : listens to events
+    AbilityPresenter --> CharacterAnimator : ability animation
+    CharacterAnimator ..> CharacterMotor : reads the speed
 ```
 
-Суцільна стрілка означає «використовує», пунктирна «слухає, читає або реалізує», ромб «складається з».
+A solid arrow means "uses", a dashed one "listens, reads or implements", a diamond "consists of".
 
-Зброю в руках тримає `CharacterEquipment`: ставить модель у `CharacterSockets` і дає здібності через `Grant`.
+`CharacterEquipment` holds the weapon in the hands: it puts the model into `CharacterSockets` and gives abilities through `Grant`.
 
-Майбутні частини, яких зараз не робимо: броня та `Interactor` (двері, предмети, розмови).
+The character interacts with doors, levers and other objects through `Interactor`: [Interaction.md](Interaction.md).
 
-## Хто керує персонажем
+A future part that we do not build now: armor.
+
+## Who controls a character
 
 ```mermaid
 classDiagram
@@ -98,92 +100,96 @@ classDiagram
         +Think(character, deltaTime)
     }
     class PlayerBrain {
-        перетворює натискання на команди
+        turns button presses into commands
     }
     class NpcBrain {
-        спокій, погоня, атака, втеча
+        calm, chase, attack, flee
     }
     class PlayerInputReader {
-        читає Input System
+        reads the Input System
     }
     class PlayerCamera {
-        напрямок руху у світі
-        точка під курсором
+        movement direction in the world
+        point under the cursor
     }
     class PlayerAbilityInput {
-        кнопка до здібності
+        a button to an ability
+    }
+    class PlayerInteractionInput {
+        button to a nearby object
     }
     class NpcPerception {
-        кого бачить, найближча ціль
+        who it sees, the nearest target
     }
     class NpcNavigation {
-        шлях в обхід перешкод
+        a path around obstacles
     }
     class NpcAbilityBrain {
-        обирає здібність
+        chooses an ability
     }
     ICharacterBrain <|.. PlayerBrain
     ICharacterBrain <|.. NpcBrain
     PlayerBrain *-- PlayerInputReader
     PlayerBrain *-- PlayerCamera
     PlayerBrain *-- PlayerAbilityInput
+    PlayerBrain *-- PlayerInteractionInput
     NpcBrain *-- NpcPerception
     NpcBrain *-- NpcNavigation
     NpcBrain *-- NpcAbilityBrain
 ```
 
-- **Камера** дивиться зверху під кутом, як у Diablo чи Path of Exile. Від неї залежить лише `PlayerCamera`: вона переводить WASD у напрямок у світі й дає точку прицілу під курсором. Напрямки WASD рахуються відносно екрана, камера не обертається. Точка прицілу лежить на висоті руки персонажа, тому снаряди летять горизонтально.
-- **Керування гравця:** WASD лише переміщує тіло, миша визначає напрямок погляду, приціл і деякі здібності. Тому персонаж може йти спиною чи боком.
-- **Шлях NPC** рахує стандартна навігація Unity, але йде він через той самий `CharacterMotor`. Тому сповільнення, приголомшення й телепорт діють на NPC без окремого коду.
-- Новий тип керування, наприклад катсцена чи приручений звір, означає новий мозок без змін у персонажі.
+- **The camera** looks from above at an angle, as in Diablo or Path of Exile. Only `PlayerCamera` depends on it: it turns WASD into a direction in the world and gives the aim point under the cursor. WASD directions are relative to the screen, and the camera does not rotate. The aim point lies at the height of the character's hand, so projectiles fly horizontally.
+- **Player controls:** WASD only moves the body, the mouse sets the look direction, the aim and some abilities. So the character can walk backwards or sideways.
+- **The path of an NPC** is calculated by Unity's standard navigation, but the NPC walks it through the same `CharacterMotor`. So slows, stuns and teleports affect NPCs without separate code.
+- A new kind of control, such as a cutscene or a tamed beast, means a new brain without changes to the character.
 
-## Один кадр
+## One frame
 
 ```mermaid
 sequenceDiagram
-    participant B as Мозок
+    participant B as Brain
     participant C as Character
     participant S as Combatant
     participant A as CharacterAbilities
     participant M as CharacterMotor
     participant V as CharacterAnimator
-    C->>S: 1. Tick, статуси
+    C->>S: 1. Tick, statuses
     C->>B: 2. Think
     B->>C: 3. Move, LookAt
-    opt персонаж застосовує здібність
-        B->>A: 4. TryActivate(здібність, приціл)
+    opt the character uses an ability
+        B->>A: 4. TryActivate(ability, aim)
     end
-    C->>A: 5. Tick, фази здібності
-    opt здібність переміщує
+    C->>A: 5. Tick, ability phases
+    opt the ability moves the character
         A-->>M: 6. TryTeleport
     end
     C->>S: 7. Stats.Get(MoveSpeed)
-    C->>M: 8. Tick, один крок руху з цією швидкістю
-    V-->>M: 9. читає Velocity
+    C->>M: 8. Tick, one movement step at this speed
+    V-->>M: 9. reads Velocity
 ```
 
-Статуси оновлюються першими, тому приголомшення діє вже в цьому кадрі.
+Statuses are updated first, so a stun already applies in this frame.
 
-## Стани
+## States
 
-Три незалежні шари працюють одночасно, замість однієї великої машини станів. Тому бити, стріляти й чаклувати можна на ходу, а нова здібність не потребує стану на зразок «біжить і б'є мечем».
+Three independent layers work at the same time instead of one big state machine. So the character can hit, shoot and cast on the move, and a new ability does not need a state such as "running and swinging a sword".
 
 ```mermaid
 stateDiagram-v2
-    state "Життя" as Life {
-        state "Активний" as Alive
-        state "Приголомшений" as Stun
-        state "Мертвий" as Dead
+    state "Life" as Life {
+        state "Active" as Alive
+        state "Stunned" as Stun
+        state "Dead" as Dead
         [*] --> Alive
-        Alive --> Stun : є тег Stunned
-        Stun --> Alive : тег знято
+        Alive --> Stun : has the Stunned tag
+        Stun --> Alive : the tag is removed
         Alive --> Dead : Died
         Stun --> Dead : Died
     }
-    state "Рух" as Movement {
-        state "Стоїть" as Stand
-        state "Рухається" as Walk
-        state "У повітрі" as Air
+    state "Movement" as Movement {
+        state "Standing" as Stand
+        state "Moving" as Walk
+        state "In the air" as Air
         [*] --> Stand
         Stand --> Walk
         Walk --> Stand
@@ -192,89 +198,90 @@ stateDiagram-v2
         Stand --> Air
         Air --> Stand
     }
-    state "Дія" as Action {
-        state "Вільний" as Free
-        state "Виконує здібність" as Busy
+    state "Action" as Action {
+        state "Free" as Free
+        state "Using an ability" as Busy
         [*] --> Free
         Free --> Busy : TryActivate
-        Busy --> Free : завершено або скасовано
+        Busy --> Free : finished or cancelled
     }
 ```
 
-- **Життя** не зберігається окремо: `Stunned` є тегом у `Combatant`, а смерть приходить подією `Died`.
-- **Приголомшення і смерть** обривають здібність і зупиняють ходьбу. Падіння при цьому триває.
-- **Після смерті** персонаж скасовує здібність, зупиняє рух, вимикає мозок і повідомляє подією `Died`. Що далі, вирішує гра: лут, зникнення чи відродження.
-- **На ходу** анімація дії грає на верхній частині тіла, а ноги продовжують іти.
+- **Life** is not stored separately: `Stunned` is a tag in `Combatant`, and death arrives as the `Died` event.
+- **Stun and death** interrupt the ability and stop walking. Falling continues.
+- **After death** the character cancels its ability, stops moving, switches the brain off and reports it with the `Died` event. The game decides what comes next: loot, disappearing or respawning.
+- **On the move** the action animation plays on the upper body while the legs keep walking.
 
-## Як створюється персонаж
+## How a character is created
 
 ```mermaid
 flowchart TB
-    spawn["Bootstrap або точка появи"] -->|"Create(definition, position)"| factory["CharacterFactory"]
-    factory -->|читає| definition["CharacterDefinition, ScriptableObject<br/>DisplayName, Prefab, Combat<br/>StartingAbilities, StartingCombos"]
-    definition -->|посилання| base["Character.prefab<br/>спільні частини"]
-    factory -->|результат| instance["Character у сцені<br/>власне здоров'я, статуси, перезарядка"]
+    spawn["Bootstrap or a spawn point"] -->|"Create(definition, position)"| factory["CharacterFactory"]
+    factory -->|reads| definition["CharacterDefinition, ScriptableObject<br/>DisplayName, Prefab, Combat<br/>StartingAbilities, StartingCombos"]
+    definition -->|reference| base["Character.prefab<br/>shared parts"]
+    factory -->|result| instance["Character in the scene<br/>its own health, statuses, cooldowns"]
     base --> player["Player.prefab<br/>+ PlayerBrain"]
     base --> npc["Npc.prefab<br/>+ NpcBrain"]
 ```
 
-`CharacterFactory` створює об'єкт із префаба, створює `Combatant` із базових чисел, викликає `Initialize` частин і видає здібності через `Grant`.
+`CharacterFactory` creates the object from the prefab, creates a `Combatant` from the base numbers, calls `Initialize` of the parts and gives the abilities through `Grant`.
 
-Команда, здоров'я, мана, швидкість і броня лежать у `CharacterDefinition.Combat` (клас `CombatantSettings`). Відчуття руху (розгін, поворот, гравітація, згасання поштовху) лежить в окремому ассеті `MovementConfig`. Вигляд і склад частин у префабі. Ассети спільні для однакових персонажів і під час гри не змінюються.
+Team, health, mana, speed and armor are in `CharacterDefinition.Combat` (the `CombatantSettings` class). The feel of movement (acceleration, turning, gravity, fading of a push) is in a separate `MovementConfig` asset. The looks and the set of parts are in the prefab. The assets are shared by identical characters and do not change during play.
 
-Персонаж без мозку теж припустимий: він просто стоїть, як тренувальний манекен.
+A character without a brain is also valid: it just stands there, like a training dummy.
 
-## Стик зі здібностями
+## Working with abilities
 
-| Що | Хто робить | Як |
+| What | Who does it | How |
 |---|---|---|
-| Швидкість | `Character` | Щокадру читає `MoveSpeed` зі `Stats` і передає в `CharacterMotor`. Бафи, дебафи та сповільнення від здібності вже враховані там |
-| Прискорення (телепорт) | `TeleportEffect` | Викликає `TryTeleport`. Рух знаходить останню вільну точку перед стіною, крізь ворогів проходить, але не зупиняється всередині них |
-| Відштовхування | Ефект здібності | Викликає `AddImpulse`. Імпульс гасне сам, стіни його зупиняють |
-| Приціл | Мозок | Передає точку у світі. Снаряд летить із руки в цю точку |
-| Поворот | `Character` | Завжди дивиться на приціл, який задає мозок: у гравця це точка під мишкою. Напрямок руху на поворот не впливає. Приголомшений і мертвий не повертаються |
-| Приголомшення | `Character` | Не передає команди руху, доки є тег `Stunned`. Здібності блокує сама система здібностей |
-| Зброя | `CharacterEquipment` | Ставить модель у `CharacterSockets` і дає здібності через `Grant` |
+| Speed | `Character` | Reads `MoveSpeed` from `Stats` every frame and passes it to `CharacterMotor`. Buffs, debuffs and the slow from an ability are already included |
+| Dash (teleport) | `TeleportEffect` | Calls `TryTeleport`. The motor finds the last free spot before a wall, passes through enemies but does not stop inside them |
+| Knockback | An ability effect | Calls `AddImpulse`. The impulse fades by itself, and walls stop it |
+| Aim | The brain | Passes a point in the world. The projectile flies from the hand to this point |
+| Turning | `Character` | Always looks at the aim set by the brain: for the player it is the point under the mouse. The movement direction does not affect turning. Stunned and dead characters do not turn |
+| Stun | `Character` | Does not pass movement commands while the `Stunned` tag is present. The ability system itself blocks abilities |
+| Weapon | `CharacterEquipment` | Puts the model into `CharacterSockets` and gives abilities through `Grant` |
 
-Здібності знають про рух лише через вузький інтерфейс `ICharacterMover`. Ящик чи двері його не мають, тому ефекти їх не рухають.
+Abilities know about movement only through the narrow `ICharacterMover` interface. A crate or a door does not have it, so effects do not move them.
 
-## Як додати нове
+## How to add something new
 
-1. **Новий ворог із наявних частин:** створити `CharacterDefinition`, виставити числа та здібності, зробити варіант префаба з моделлю. Код не потрібен.
-2. **Нова поведінка ШІ:** додати стан у `NpcBrain` або написати новий мозок.
-3. **Нова можливість персонажа,** наприклад підбирати предмети: окремий компонент на префабі.
-4. **Нова характеристика:** додати її в `Stats`, тоді бафи й дебафи працюють із нею одразу.
+1. **A new enemy from existing parts:** create a `CharacterDefinition`, set its numbers and abilities, make a prefab variant with the model. No code is needed.
+2. **New AI behaviour:** add a state to `NpcBrain` or write a new brain.
+3. **A new capability of a character,** such as picking up items: a separate component on the prefab.
+4. **A new stat:** add it to `Stats`, and buffs and debuffs work with it right away.
 
-## Порядок розробки
+## Development order
 
-Кожен крок має окрему гілку й pull request за правилами з [GitWorkflow.md](../GitWorkflow.md).
+Every step has its own branch and pull request, following [GitWorkflow.md](../GitWorkflow.md).
 
-1. **Стан:** `Combatant`, `Health`, `Stats`, статуси й тести до них.
-2. **Персонаж гравця:** рух, камера, `PlayerBrain`, створення з `CharacterDefinition`.
-3. **Здібності:** п'ять перших, на манекені.
-4. **NPC:** `NpcBrain`, який помічає гравця, йде до нього та б'є тими самими здібностями.
+1. **State:** `Combatant`, `Health`, `Stats`, statuses and their tests.
+2. **The player character:** movement, camera, `PlayerBrain`, creation from a `CharacterDefinition`.
+3. **Abilities:** the first five, on a training dummy.
+4. **NPCs:** an `NpcBrain` that notices the player, walks up and attacks with the same abilities.
 
-Перша версія збирається з простих геометричних фігур, без моделей і текстур.
+The first version is built from simple geometric shapes, without models or textures.
 
-## Припущення
+## Assumptions
 
-- Рух на `CharacterController`. Сили на нього не діють, тому відштовхування рахуємо самі.
-- Навігація NPC через `NavMeshAgent`, який лише рахує шлях, а позицію змінює `CharacterMotor`.
-- Базовий рух має ходьбу, біг, поворот і падіння. Стрибок і присідання: не визначено.
-- `CharacterAnimator` заплановано, він з'явиться разом із моделями.
-- Анімації не рухають персонажа (root motion вимкнено).
-- Інвентар, спорядження, взаємодія з предметами, діалоги та збереження є окремими механіками.
+- Movement uses `CharacterController`. Forces do not affect it, so we calculate knockback ourselves.
+- NPC navigation uses `NavMeshAgent`, which only calculates the path, while `CharacterMotor` changes the position.
+- Basic movement includes walking, running, turning and falling. Jumping and crouching: not decided.
+- `CharacterAnimator` is planned and will appear together with the models.
+- Animations do not move the character (root motion is off).
+- The inventory, equipment, interaction with items, dialogues and saving are separate mechanics.
 
-## Зміни схеми
+## Design changes
 
-- Перед роботою з персонажем звіряйся з цим файлом. Код і схема мають збігатися.
-- Дрібне уточнення (нове поле, назва методу) внось у файл у тому самому pull request, що й код.
-- Зміну меж між частинами або розділу «Правила, які не порушуємо» спершу погоджує Mark.
-- Кожну погоджену зміну записуй рядком у журнал.
+- Check this file before working on the character. The code and the design must match.
+- Put a small clarification (a new field, a method name) into this file in the same pull request as the code.
+- Agree a change to the boundaries between parts or to "Rules we do not break" with Mark first.
+- Record every agreed change as a row in the log.
 
-| Дата | Що змінилося | Чому |
+| Date | What changed | Why |
 |---|---|---|
-| 2027-01-01 | Перша версія схеми | Погоджена основа прототипу |
-| 2027-01-01 | Камера зверху під кутом, приціл під курсором, рух на WASD | Рішення Mark |
-| 2027-01-01 | `TryTeleport` і `AddImpulse` винесені в `ICharacterMover` | Здібності не залежать від конкретного класу руху |
-| 2027-01-01 | `BaseStats` став `Combat` типу `CombatantSettings`, додано `MovementConfig`, швидкість у рух передає `Character` | Так зроблено в коді персонажа |
+| 2027-01-01 | First version of the design | The agreed base of the prototype |
+| 2027-01-01 | Camera from above at an angle, aim under the cursor, movement on WASD | Mark's decision |
+| 2027-01-01 | `TryTeleport` and `AddImpulse` moved to `ICharacterMover` | Abilities do not depend on a particular movement class |
+| 2027-01-01 | `BaseStats` became `Combat` of type `CombatantSettings`, `MovementConfig` added, `Character` passes the speed to movement | This is how the character code works |
+| 2027-01-01 | Added `Interactor` and `PlayerInteractionInput` | Interaction with doors and levers |

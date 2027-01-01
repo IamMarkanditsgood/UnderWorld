@@ -2,6 +2,7 @@ using System;
 using UnderWorld.Core.Combat;
 using UnderWorld.Gameplay.Abilities;
 using UnderWorld.Gameplay.Combat;
+using UnderWorld.Gameplay.Interaction;
 using UnderWorld.Gameplay.Weapons;
 using UnityEngine;
 
@@ -12,7 +13,7 @@ namespace UnderWorld.Gameplay.Characters
     /// The rules themselves live in the parts.
     /// </summary>
     [RequireComponent(typeof(CharacterMotor), typeof(CombatantBody), typeof(CharacterSockets))]
-    [RequireComponent(typeof(CharacterAbilities), typeof(CharacterEquipment))]
+    [RequireComponent(typeof(CharacterAbilities), typeof(CharacterEquipment), typeof(Interactor))]
     public sealed class Character : MonoBehaviour
     {
         private ICharacterBrain _brain;
@@ -26,6 +27,7 @@ namespace UnderWorld.Gameplay.Characters
         public CharacterSockets Sockets { get; private set; }
         public CharacterAbilities Abilities { get; private set; }
         public CharacterEquipment Equipment { get; private set; }
+        public Interactor Interactor { get; private set; }
 
         /// <summary>World point the character is aiming at.</summary>
         public Vector3 AimPoint { get; private set; }
@@ -41,6 +43,7 @@ namespace UnderWorld.Gameplay.Characters
             Sockets = GetComponent<CharacterSockets>();
             Abilities = GetComponent<CharacterAbilities>();
             Equipment = GetComponent<CharacterEquipment>();
+            Interactor = GetComponent<Interactor>();
             AimPoint = transform.position + transform.forward;
         }
 

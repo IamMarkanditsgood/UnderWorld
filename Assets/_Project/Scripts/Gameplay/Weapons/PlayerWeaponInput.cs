@@ -30,9 +30,10 @@ namespace UnderWorld.Gameplay.Weapons
             _drop = _actions.FindAction(DropAction, throwIfNotFound: true);
         }
 
-        public void Think(CharacterEquipment equipment, CharacterAbilities abilities, Vector3 aimPoint)
+        public void Think(
+            CharacterEquipment equipment, CharacterAbilities abilities, Vector3 aimPoint, bool canPickUp)
         {
-            if (_pickUp.WasPressedThisFrame()) equipment.TryPickUp();
+            if (canPickUp && _pickUp.WasPressedThisFrame()) equipment.TryPickUp();
             else if (_drop.WasPressedThisFrame()) equipment.Drop();
 
             if (equipment.Weapon == null) return;
