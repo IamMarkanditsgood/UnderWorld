@@ -24,6 +24,7 @@ namespace UnderWorld.Tests.Characters
             _character = body.AddComponent<Character>();
             SetField(body.GetComponent<CharacterMotor>(), "_config", ScriptableObject.CreateInstance<MovementConfig>());
             SetField(body.GetComponent<CharacterSockets>(), "_projectileOrigin", body.transform);
+            SetField(body.GetComponent<CharacterSockets>(), "_weapon", body.transform);
             body.SetActive(true);
 
             var combatant = new Combatant(Team.Player, 100f);
