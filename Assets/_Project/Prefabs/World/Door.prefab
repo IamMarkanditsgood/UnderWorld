@@ -316,7 +316,7 @@ Transform:
   serializedVersion: 2
   m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
   m_LocalPosition: {x: 0, y: 1, z: 0}
-  m_LocalScale: {x: 2, y: 1.95, z: 0.2}
+  m_LocalScale: {x: 1.98, y: 1.95, z: 0.2}
   m_ConstrainProportionsScale: 0
   m_Children: []
   m_Father: {fileID: 640000000000000001}
@@ -381,7 +381,7 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 6cce31e1d23c1003c4ea59fe9ebc2c1d, type: 3}
   m_Name: 
   m_EditorClassIdentifier: 
-  _activeOffset: {x: 1.95, y: 0, z: 0}
+  _activeOffset: {x: 2, y: 0, z: 0}
   _activeTurn: {x: 0, y: 0, z: 0}
   _duration: 0.4
 --- !u!1 &640000000000000040

@@ -4,23 +4,21 @@ using UnityEngine;
 namespace UnderWorld.Gameplay.Interaction
 {
     /// <summary>Prototype prompt: a text above the focused object, always turned to the camera.</summary>
-    [RequireComponent(typeof(TextMesh), typeof(MeshRenderer))]
     public sealed class InteractionPrompt : MonoBehaviour
     {
         [SerializeField, Tooltip("{0} is the prompt of the object.")] private string _format = "[E] {0}";
+        [SerializeField, Tooltip("The text and its shadow.")] private TextMesh[] _texts = Array.Empty<TextMesh>();
+        [SerializeField, Min(0f), Tooltip("Metres. The text stays above this height of the player on the screen.")]
+        private float _headHeight = 3f;
 
-        private TextMesh _text;
-        private MeshRenderer _renderer;
         private Transform _camera;
         private InteractionFocus _focus;
         private string _shownPrompt;
 
         private void Awake()
         {
-            _text = GetComponent<TextMesh>();
-            _renderer = GetComponent<MeshRenderer>();
-            _renderer.enabled = false;
             _camera = Camera.main.transform;
+            SetVisible(false);
         }
 
         public void Initialize(InteractionFocus focus)
@@ -32,15 +30,29 @@ namespace UnderWorld.Gameplay.Interaction
         private void LateUpdate()
         {
             IInteractable target = _focus != null ? _focus.Current : null;
-            _renderer.enabled = target != null;
+            SetVisible(target != null);
             if (target == null) return;
 
-            transform.SetPositionAndRotation(target.PromptPoint, _camera.rotation);
+            transform.SetPositionAndRotation(GetPosition(target.PromptPoint), _camera.rotation);
 
             // The text mesh is rebuilt on every assignment.
             if (target.Prompt == _shownPrompt) return;
             _shownPrompt = target.Prompt;
-            _text.text = string.Format(_format, _shownPrompt);
+            string text = string.Format(_format, _shownPrompt);
+            foreach (TextMesh mesh in _texts) mesh.text = text;
+        }
+
+        // A player behind the object is higher on the screen, so the text is lifted above the head.
+        private Vector3 GetPosition(Vector3 promptPoint)
+        {
+            Vector3 head = _focus.transform.position + Vector3.up * _headHeight;
+            float lift = Vector3.Dot(head - promptPoint, _camera.up);
+            return promptPoint + _camera.up * Mathf.Max(0f, lift);
+        }
+
+        private void SetVisible(bool isVisible)
+        {
+            foreach (TextMesh mesh in _texts) mesh.gameObject.SetActive(isVisible);
         }
     }
 }
