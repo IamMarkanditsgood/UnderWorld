@@ -25,6 +25,8 @@ namespace UnderWorld.Tests.Characters
             SetField(body.GetComponent<CharacterMotor>(), "_config", ScriptableObject.CreateInstance<MovementConfig>());
             SetField(body.GetComponent<CharacterSockets>(), "_projectileOrigin", body.transform);
             SetField(body.GetComponent<CharacterSockets>(), "_weapon", body.transform);
+            // Same as in the prefab: at a high frame rate the default drops the tiny steps.
+            body.GetComponent<CharacterController>().minMoveDistance = 0f;
             body.SetActive(true);
 
             var combatant = new Combatant(Team.Player, 100f);
