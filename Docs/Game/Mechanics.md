@@ -10,7 +10,7 @@
 | Система здібностей і комбо ([схема](../Architecture/Abilities.md)) | Затверджено | Персонаж |
 | Меч, лук, вогняний шар, щит, прискорення ([опис](../Architecture/Abilities.md#перші-пять-здібностей)) | Затверджено | Система здібностей |
 | [Зброя: підбір і викидання](#зброя-підбір-і-викидання) | Затверджено | Система здібностей |
-| [Взаємодія: двері та важіль](#взаємодія-двері-та-важіль) ([схема](../Architecture/Interaction.md)) | Затверджено | Персонаж |
+| [Interaction: door and lever](#interaction-door-and-lever) ([design](../Architecture/Interaction.md)) | Approved | Character |
 
 Статуси:
 
@@ -29,7 +29,7 @@
 | Shift | прискорення |
 | Пробіл (тримати) | щит (припущення) |
 | Q | лук (припущення) |
-| E | взаємодіяти: двері, важіль, підібрати зброю |
+| E | interact: door, lever, pick up a weapon |
 | G | викинути зброю |
 
 Прив'язки живуть в `Assets/InputSystem_Actions.inputactions`. У шаблоні вже є дії Move, Look, Attack, Interact, Crouch, Jump, Previous, Next, Sprint. Які з них потрібні грі: не визначено.
@@ -46,15 +46,15 @@
 - **Де в коді:** `Scripts/Gameplay/Weapons`, ассет `Configs/Weapons/Sword.asset`, префаби `Prefabs/Weapons`.
 - **Як додати нову зброю:** меню **UnderWorld > New Weapon...**, далі за [посібником для дизайнера](../DesignerGuide.md#1-нова-зброя).
 
-## Взаємодія: двері та важіль
+## Interaction: door and lever
 
-- **Статус:** Затверджено
-- **Що робить гравець:** підходить до дверей або важеля, бачить підказку й натискає E.
-- **Що відбувається у відповідь:** двері відчиняються або зачиняються. Важіль відчиняє й зачиняє ворота, які руками не відчинити.
-- **Правила та обмеження:** дістає на 2 м і не крізь стіну. З кількох об'єктів обирається найближчий до курсора. Мертвий і приголомшений не взаємодіють.
-- **Числа для балансу:** досяжність 2 м (`Interactor` у префабі персонажа), рух стулки 0,4 с.
-- **Готово, коли:** у сцені `Prototype` двері відчиняються на E, а ворота лише важелем.
-- **Де в коді:** `Scripts/Gameplay/Interaction`, `Scripts/Gameplay/World`, префаби `Prefabs/World`.
+- **Status:** Approved
+- **What the player does:** comes to a door or a lever, sees the prompt and presses E.
+- **What happens in response:** the door opens or closes. The lever opens and closes a gate that cannot be opened by hand.
+- **Rules and limits:** reaches 2 m and not through a wall. Of several objects, the nearest to the cursor is picked. Dead and stunned characters do not interact.
+- **Balance numbers:** reach 2 m (`Interactor` in the character prefab), leaf movement 0.4 s.
+- **Done when:** in the `Prototype` scene the door opens with E and the gate only with the lever.
+- **Where in code:** `Scripts/Gameplay/Interaction`, `Scripts/Gameplay/World`, prefabs `Prefabs/World`.
 
 ## Шаблон
 

@@ -74,8 +74,8 @@ MonoBehaviour:
   _area: {fileID: 640000000000000002}
   _promptPoint: {fileID: 640000000000000041}
   _opensByHand: 1
-  _openPrompt: "\u0412\u0456\u0434\u0447\u0438\u043D\u0438\u0442\u0438"
-  _closePrompt: "\u0417\u0430\u0447\u0438\u043D\u0438\u0442\u0438"
+  _openPrompt: Open
+  _closePrompt: Close
 --- !u!114 &640000000000000004
 MonoBehaviour:
   m_ObjectHideFlags: 0

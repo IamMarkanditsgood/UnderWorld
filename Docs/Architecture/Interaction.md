@@ -1,31 +1,31 @@
-# Архітектура взаємодії
+# Interaction architecture
 
-Назад до [головного файлу](../../CLAUDE.md). Пов'язані схеми: [Character.md](Character.md), [Abilities.md](Abilities.md). Загальні правила коду: [UnityGuide.md](../UnityGuide.md).
+Back to the [main file](../../CLAUDE.md). Related: [Character.md](Character.md), [Abilities.md](Abilities.md). General code rules: [UnityGuide.md](../UnityGuide.md).
 
-Двері, важіль, скриня, меч на землі та NPC для гравця працюють однаково: підійшов, побачив підказку, натиснув E. Персонаж віддає об'єкту команду через інтерфейс `IInteractable`, об'єкт сам вирішує, що вона означає, і повідомляє про це подією. Обсервер чує подію й дає команди анімаціям, ефектам, іншим об'єктам або NPC.
+A door, a lever, a chest, a sword on the ground and an NPC all work the same for the player: come closer, see the prompt, press E. The character commands the object through the `IInteractable` interface. The object decides what the command means and reports the result with an event. An observer hears the event and gives commands to animations, effects, other objects or NPCs.
 
-## Правила, які не порушуємо
+## Rules we do not break
 
-1. Персонаж знає лише `IInteractable`. Перевірок на кшталт «якщо це двері» в ньому немає.
-2. Спільне живе в абстрактному класі `Interactable`, а власна логіка в нащадку: `Door`, `Lever`, далі `Chest` чи `NpcTalk`.
-3. Об'єкт змінює лише власний стан і повідомляє подією. Він не знає, хто на неї реагує.
-4. Анімації, ефекти та зв'язки між об'єктами живуть в обсерверах.
-5. Гравець і NPC користуються тим самим `Interactor`. Різниться лише те, хто обирає ціль.
+1. The character knows only `IInteractable`. It has no checks like "if this is a door".
+2. What objects share lives in the abstract class `Interactable`. Their own logic lives in subclasses: `Door`, `Lever`, later `Chest` or `NpcTalk`.
+3. An object changes only its own state and reports it with an event. It does not know who reacts.
+4. Animations, effects and links between objects live in observers.
+5. The player and NPCs use the same `Interactor`. Only the choice of the target differs.
 
-## З чого складається
+## Parts
 
 ```mermaid
 classDiagram
     direction TB
     class PlayerInteractionInput {
-        кнопка E
+        E button
     }
     class InteractionFocus {
         +Current
-        найближчий до курсора
+        nearest to the cursor
     }
     class NpcBrain {
-        ШІ сам обирає ціль
+        AI picks the target itself
     }
     class Interactor {
         Reach
@@ -36,7 +36,7 @@ classDiagram
         +Prompt
         +CanInteract(user) bool
         +Interact(user)
-        подія Happened
+        event Happened
     }
     class Interactable {
         <<abstract>>
@@ -51,78 +51,80 @@ classDiagram
         +IsOn
     }
     class InteractionObserver {
-        коли подія, тоді команда
+        when an event, do a command
     }
     class Reactions {
-        анімація, ефект,
-        інший об'єкт, NPC
+        animation, effect,
+        another object, NPC
     }
-    PlayerInteractionInput --> InteractionFocus : яка ціль
+    PlayerInteractionInput --> InteractionFocus : which target
     PlayerInteractionInput --> Interactor : TryInteract
     NpcBrain --> Interactor : TryInteract
     Interactor --> IInteractable : Interact
     IInteractable <|.. Interactable
     Interactable <|-- Door
     Interactable <|-- Lever
-    InteractionObserver ..> Interactable : слухає Happened
-    InteractionObserver --> Reactions : команди
+    InteractionObserver ..> Interactable : listens to Happened
+    InteractionObserver --> Reactions : commands
 ```
 
-Суцільна стрілка означає «використовує», пунктирна «слухає події або реалізує», порожній трикутник «є різновидом».
+A solid arrow means "uses", a dashed one "listens to events or implements", a hollow triangle "is a kind of".
 
-| Частина | Де стоїть | За що відповідає |
+| Part | Where it is | Responsibility |
 |---|---|---|
-| `Interactor` | на персонажі | Чи живий і не приголомшений, чи дістає, чи немає стіни між ним і ціллю |
-| `InteractionFocus`, `PlayerInteractionInput` | на гравці | Обирають ціль і читають кнопку. Це частини `PlayerBrain` |
-| `InteractionPrompt` | у сцені | Показує текст підказки над ціллю |
-| `Interactable` і нащадки | на об'єкті | Стан і логіка об'єкта, подія `Happened` |
-| `InteractionObserver` | на об'єкті або окремо | Перетворює подію на команди, налаштовується в інспекторі |
+| `Interactor` | on a character | Is the character alive and not stunned, is the target within reach, is there no wall between them |
+| `InteractionFocus`, `PlayerInteractionInput` | on the player | Pick the target and read the button. Parts of `PlayerBrain` |
+| `InteractionPrompt` | in the scene | Shows the prompt above the target |
+| `Interactable` and subclasses | on an object | State and logic of the object, the `Happened` event |
+| `InteractionObserver` | on an object or separately | Turns an event into commands, set up in the Inspector |
 
-## Від кнопки до анімації
+`NpcBrain` is planned and not written yet.
+
+## From the button to the animation
 
 ```mermaid
 sequenceDiagram
-    participant P as Гравець або ШІ
+    participant P as Player or AI
     participant I as Interactor
     participant L as Lever
     participant O as InteractionObserver
-    participant G as Door, ворота
-    participant V as Анімація воріт
-    P->>I: TryInteract(ціль)
-    Note over I: живий, дістає, стіни немає
+    participant G as Door, the gate
+    participant V as Gate animation
+    P->>I: TryInteract(target)
+    Note over I: alive, within reach, no wall
     I->>L: Interact(user)
-    Note over L: змінює свій стан
-    L-->>O: подія Happened: Activated
+    Note over L: changes its state
+    L-->>O: event Happened: Activated
     O->>G: Open
-    G-->>O: подія Happened: Activated
+    G-->>O: event Happened: Activated
     O->>V: Activate
 ```
 
-Обсервер на схемі один для простоти. У сцені їх два: один зв'язує важіль із воротами, другий у самих воротах рухає стулку. Тому стулка їде однаково, хто б ворота не відчинив.
+The diagram shows one observer for simplicity. The scene has two: one links the lever to the gate, the other moves the leaf inside the gate itself. So the leaf moves the same way no matter who opened the gate.
 
-`InteractionEvent` містить вид події, об'єкт і того, хто взаємодіяв. Видів навмисно лише три, щоб нові об'єкти не додавали нових:
+`InteractionEvent` holds the kind of the event, the object and the user. There are only three kinds on purpose, so that new objects do not add new ones:
 
-| Вид | Коли |
+| Kind | When |
 |---|---|
-| `Used` | персонаж щойно провзаємодіяв |
-| `Activated` | об'єкт увімкнувся: двері відчинились, розмова почалась |
-| `Deactivated` | об'єкт вимкнувся: двері зачинились, розмова закінчилась |
+| `Used` | a character has just interacted |
+| `Activated` | the object switched on: a door opened, a conversation started |
+| `Deactivated` | the object switched off: a door closed, a conversation ended |
 
-Якщо коду потрібно знати, хто саме взаємодіяв, наприклад NPC має повернутися до гравця, він підписується на `Happened` напряму.
+Code that needs to know who interacted, such as an NPC turning to the player, subscribes to `Happened` directly.
 
-## Як гравець обирає ціль
+## How the player's target is picked
 
-1. Беруться об'єкти, до яких дістає `Interactor`: 2 м до найближчої точки, не крізь стіну.
-2. З них обирається найближчий до курсора. Якщо поруч лише один, наводити курсор не треба.
-3. Підказка й кнопка завжди стосуються одного й того самого об'єкта.
+1. Take the objects the `Interactor` can reach: 2 m to the nearest point, not through a wall.
+2. Pick the one nearest to the cursor. With a single object nearby there is no need to point at it.
+3. The prompt and the button always mean the same object.
 
-## Як додати нове
+## How to add something new
 
-**Готовий об'єкт, без коду:** поставити на сцену `Prefabs/World/Door` або `Lever`, змінити текст підказки.
+**A ready object, no code:** put `Prefabs/World/Door` or `Lever` in the scene and change the prompt text.
 
-**Зв'язати об'єкти, без коду:** додати `InteractionObserver`, у `Source` вказати важіль, у `Reactions` обрати «коли» та «що зробити», наприклад `Activated` і `Door.Open`. Так само під'єднуються звук, частинки чи анімація.
+**Link objects, no code:** add an `InteractionObserver`, set the lever as `Source`, and in `Reactions` choose when and what to do, e.g. `Activated` and `Door.Open`. Sound, particles and animation are connected the same way.
 
-**Новий вид об'єкта, з кодом:** один нащадок `Interactable`. Решта системи не змінюється.
+**A new kind of object, with code:** one subclass of `Interactable`. The rest of the system does not change.
 
 ```csharp
 public sealed class Chest : Interactable
@@ -141,37 +143,37 @@ public sealed class Chest : Interactable
 }
 ```
 
-| Майбутній об'єкт | Що робить `OnInteract` |
+| Future object | What `OnInteract` does |
 |---|---|
-| Скриня | Відкривається й викидає вміст на землю, а коли з'явиться інвентар, відкриває його |
-| Меч на землі | Передає себе в `CharacterEquipment` того, хто взяв |
-| NPC | Запускає діалог. Персонаж на цей час стоїть, але гра не на паузі |
-| Двері під замком | `CanInteract` перевіряє ключ |
+| Chest | Opens and drops its content on the ground. Opens the inventory once there is one |
+| Sword on the ground | Gives itself to the `CharacterEquipment` of whoever took it |
+| NPC | Starts a dialogue. The character stands still meanwhile, but the game is not paused |
+| Locked door | `CanInteract` checks for the key |
 
-Системи персонажа (зброю, інвентар, діалог) об'єкт бере з `user`, а не через singleton чи пошук у сцені.
+An object takes the systems of a character (weapon, inventory, dialogue) from `user`, not from a singleton or a scene search.
 
-## Порядок розробки
+## Development order
 
-1. **Основа, двері й важіль:** зроблено.
-2. **Меч:** перенести підбір на цю систему. Доти він має власну дію вводу на тій самій кнопці E, і якщо поруч є і двері, і меч, спрацьовують двері.
-3. **Скриня.**
-4. **Інвентар і діалоги:** окремі механіки зі своїми схемами.
+1. **Base, door and lever:** done.
+2. **Sword:** move picking up to this system. Until then it has its own input action on the same E button, and when both a door and a sword are near, the door wins.
+3. **Chest.**
+4. **Inventory and dialogues:** separate mechanics with their own documents.
 
-## Припущення
+## Assumptions
 
-- Кнопка взаємодії E, одна для всього. Меню з кількох варіантів немає.
-- Підказка є простим текстом над об'єктом. Вибір між uGUI та UI Toolkit ще відкритий.
-- Двері та ворота роз'їжджаються вбік, щоб не штовхати персонажа. Це анімація прототипу (`TwoPoseMotion`).
-- Утримання кнопки, причина відмови («Потрібен ключ») і тривалі взаємодії з'являться разом із першим об'єктом, якому вони потрібні.
+- One button, E, for everything. There is no menu with several options.
+- The prompt is a simple text above the object. The choice between uGUI and UI Toolkit is still open.
+- Doors and gates slide sideways, so that they do not push the character. This is a prototype animation (`TwoPoseMotion`).
+- Holding the button, a reason for refusal ("Needs a key") and long interactions appear together with the first object that needs them.
 
-## Зміни схеми
+## Changing this design
 
-- Перед роботою із взаємодією звіряйся з цим файлом. Код і схема мають збігатися.
-- Дрібне уточнення внось у файл у тому самому pull request, що й код.
-- Зміну меж між частинами або розділу «Правила, які не порушуємо» спершу погоджує Mark.
-- Кожну погоджену зміну записуй рядком у журнал.
+- Check this file before working on interaction. Code and design must match.
+- Put a small refinement here in the same pull request as the code.
+- Mark approves changes to the borders between parts or to "Rules we do not break" first.
+- Log every approved change.
 
-| Дата | Що змінилося | Чому |
+| Date | What changed | Why |
 |---|---|---|
-| 2027-01-01 | Перша версія схеми | Mark попросив модульну основу для дверей, скринь, інвентаря та діалогів |
-| 2027-01-01 | Схему скорочено: інтерфейс `IInteractable`, логіка в нащадках абстрактного `Interactable`, подія та `InteractionObserver` замість окремих дій і умов | Mark погодив схему й попросив зробити її простішою |
+| 2027-01-01 | First version | Mark asked for a modular base for doors, chests, inventory and dialogues |
+| 2027-01-01 | Shortened: `IInteractable`, logic in subclasses of the abstract `Interactable`, an event and `InteractionObserver` instead of separate actions and conditions | Mark approved the design and asked to make it simpler |

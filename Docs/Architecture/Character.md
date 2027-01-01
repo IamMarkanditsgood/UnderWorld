@@ -86,7 +86,7 @@ classDiagram
 
 Зброю в руках тримає `CharacterEquipment`: ставить модель у `CharacterSockets` і дає здібності через `Grant`.
 
-Із дверима, важелями та іншими об'єктами персонаж взаємодіє через `Interactor`: [Interaction.md](Interaction.md).
+The character interacts with doors, levers and other objects through `Interactor`: [Interaction.md](Interaction.md).
 
 Майбутня частина, якої зараз не робимо: броня.
 
@@ -116,7 +116,7 @@ classDiagram
         кнопка до здібності
     }
     class PlayerInteractionInput {
-        кнопка до об'єкта поруч
+        button to a nearby object
     }
     class NpcPerception {
         кого бачить, найближча ціль
@@ -284,4 +284,4 @@ flowchart TB
 | 2027-01-01 | Камера зверху під кутом, приціл під курсором, рух на WASD | Рішення Mark |
 | 2027-01-01 | `TryTeleport` і `AddImpulse` винесені в `ICharacterMover` | Здібності не залежать від конкретного класу руху |
 | 2027-01-01 | `BaseStats` став `Combat` типу `CombatantSettings`, додано `MovementConfig`, швидкість у рух передає `Character` | Так зроблено в коді персонажа |
-| 2027-01-01 | Додано `Interactor` і `PlayerInteractionInput` | Взаємодія з дверима й важелями |
+| 2027-01-01 | Added `Interactor` and `PlayerInteractionInput` | Interaction with doors and levers |
