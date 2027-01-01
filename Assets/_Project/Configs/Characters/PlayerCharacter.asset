@@ -23,3 +23,11 @@ MonoBehaviour:
     _staminaPerSecond: 0
     _moveSpeed: 6
     _armor: 0
+  _startingAbilities:
+  - {fileID: 11400000, guid: 4255c118ba55656fdcb9836cbe394d8e, type: 2}
+  - {fileID: 11400000, guid: 1a30470db3eaa1cf351c7120f6d223a0, type: 2}
+  - {fileID: 11400000, guid: 1379bdb2d6e0f919dbe7cb1c1f9c3de4, type: 2}
+  - {fileID: 11400000, guid: f4038678a375de4baeb3f6197ab98c42, type: 2}
+  - {fileID: 11400000, guid: c597d21c4ac1547bbfd6ea17b135e9ab, type: 2}
+  _startingCombos:
+  - {fileID: 11400000, guid: f7680e192dd8527767193abdcf667285, type: 2}

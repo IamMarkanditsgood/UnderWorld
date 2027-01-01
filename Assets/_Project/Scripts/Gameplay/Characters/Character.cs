@@ -1,5 +1,6 @@
 using System;
 using UnderWorld.Core.Combat;
+using UnderWorld.Gameplay.Abilities;
 using UnderWorld.Gameplay.Combat;
 using UnityEngine;
 
@@ -10,6 +11,7 @@ namespace UnderWorld.Gameplay.Characters
     /// The rules themselves live in the parts.
     /// </summary>
     [RequireComponent(typeof(CharacterMotor), typeof(CombatantBody), typeof(CharacterSockets))]
+    [RequireComponent(typeof(CharacterAbilities))]
     public sealed class Character : MonoBehaviour
     {
         private ICharacterBrain _brain;
@@ -21,6 +23,7 @@ namespace UnderWorld.Gameplay.Characters
         public Combatant Combatant { get; private set; }
         public CharacterMotor Motor { get; private set; }
         public CharacterSockets Sockets { get; private set; }
+        public CharacterAbilities Abilities { get; private set; }
 
         /// <summary>World point the character is aiming at.</summary>
         public Vector3 AimPoint { get; private set; }
@@ -34,6 +37,7 @@ namespace UnderWorld.Gameplay.Characters
             _body = GetComponent<CombatantBody>();
             Motor = GetComponent<CharacterMotor>();
             Sockets = GetComponent<CharacterSockets>();
+            Abilities = GetComponent<CharacterAbilities>();
             AimPoint = transform.position + transform.forward;
         }
 
@@ -45,6 +49,7 @@ namespace UnderWorld.Gameplay.Characters
             Combatant = combatant;
             Combatant.Died += OnDied;
             _body.Initialize(combatant);
+            Abilities.Initialize(_body, Sockets.ProjectileOrigin);
         }
 
         private void OnDestroy()
@@ -65,8 +70,12 @@ namespace UnderWorld.Gameplay.Characters
             if (_brain != null && !Combatant.IsDead) _brain.Think(this, deltaTime);
             if (!CanMove) _moveDirection = Vector3.zero;
 
+            Abilities.AimPoint = AimPoint;
+            Abilities.Tick(deltaTime);
+
             Motor.Move(_moveDirection);
-            if (_moveDirection != Vector3.zero) Motor.Face(_moveDirection);
+            if (Abilities.Current != null) Motor.Face(AimPoint - transform.position);
+            else if (_moveDirection != Vector3.zero) Motor.Face(_moveDirection);
 
             // The motor always runs: a stunned or dead character still falls and gets pushed.
             Motor.Tick(deltaTime, Combatant.Stats.Get(StatType.MoveSpeed));

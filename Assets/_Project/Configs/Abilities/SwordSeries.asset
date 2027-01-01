@@ -1,0 +1,23 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: c3d2f269ce5060fb39e617f78c0692e7, type: 3}
+  m_Name: SwordSeries
+  m_EditorClassIdentifier: 
+  _steps:
+  - _after: {fileID: 11400000, guid: 4255c118ba55656fdcb9836cbe394d8e, type: 2}
+    _request: {fileID: 11400000, guid: 4255c118ba55656fdcb9836cbe394d8e, type: 2}
+    _next: {fileID: 11400000, guid: ce1c60c096ca3a57fe3f102b44739081, type: 2}
+    _window: 0.7
+  - _after: {fileID: 11400000, guid: ce1c60c096ca3a57fe3f102b44739081, type: 2}
+    _request: {fileID: 11400000, guid: 4255c118ba55656fdcb9836cbe394d8e, type: 2}
+    _next: {fileID: 11400000, guid: 9c8ddc849affecb608207863d424f517, type: 2}
+    _window: 0.7

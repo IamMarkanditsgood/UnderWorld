@@ -1,4 +1,5 @@
 using System;
+using UnderWorld.Gameplay.Abilities;
 using UnityEngine;
 using Object = UnityEngine.Object;
 
@@ -20,6 +21,9 @@ namespace UnderWorld.Gameplay.Characters
             Character character = Object.Instantiate(definition.Prefab, position, rotation);
             character.name = definition.DisplayName;
             character.Initialize(definition.Combat.Create());
+
+            foreach (AbilityDefinition ability in definition.StartingAbilities) character.Abilities.Grant(ability);
+            foreach (ComboDefinition combo in definition.StartingCombos) character.Abilities.Grant(combo);
             return character;
         }
     }

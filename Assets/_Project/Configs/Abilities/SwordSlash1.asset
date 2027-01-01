@@ -1,0 +1,45 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: e5052f3c9b181753127b3392c25263a1, type: 3}
+  m_Name: SwordSlash1
+  m_EditorClassIdentifier: 
+  _category: 1
+  _activation: 0
+  _resource: 0
+  _cost: 0
+  _cooldown: 0
+  _windup: 0.08
+  _active: 0.1
+  _recovery: 0.35
+  _moveSpeed: 0.5
+  _targets: 4
+  _delivery:
+    rid: 1000
+  _effects:
+  - rid: 1001
+  _activeVisual: {fileID: 1883675252265081, guid: 83581a388a0075c9d8ad49552d9a6f9c, type: 3}
+  _endVisual: {fileID: 0}
+  references:
+    version: 2
+    RefIds:
+    - rid: 1000
+      type: {class: MeleeDelivery, ns: UnderWorld.Gameplay.Abilities, asm: UnderWorld.Gameplay}
+      data:
+        _range: 2.6
+        _angle: 120
+        _layers:
+          serializedVersion: 2
+          m_Bits: 4294967295
+    - rid: 1001
+      type: {class: DamageEffect, ns: UnderWorld.Gameplay.Abilities, asm: UnderWorld.Gameplay}
+      data:
+        _amount: 12

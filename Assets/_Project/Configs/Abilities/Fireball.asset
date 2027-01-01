@@ -1,0 +1,49 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: e5052f3c9b181753127b3392c25263a1, type: 3}
+  m_Name: Fireball
+  m_EditorClassIdentifier: 
+  _category: 0
+  _activation: 0
+  _resource: 0
+  _cost: 20
+  _cooldown: 1
+  _windup: 0.3
+  _active: 0
+  _recovery: 0.25
+  _moveSpeed: 0.5
+  _targets: 4
+  _delivery:
+    rid: 1000
+  _effects:
+  - rid: 1001
+  - rid: 1002
+  _activeVisual: {fileID: 0}
+  _endVisual: {fileID: 0}
+  references:
+    version: 2
+    RefIds:
+    - rid: 1000
+      type: {class: ProjectileDelivery, ns: UnderWorld.Gameplay.Abilities, asm: UnderWorld.Gameplay}
+      data:
+        _prefab: {fileID: 1466712111659489, guid: e9ff94f80d779298cfa47ff87ab2b42c, type: 3}
+        _speed: 14
+        _maxDistance: 20
+    - rid: 1001
+      type: {class: DamageEffect, ns: UnderWorld.Gameplay.Abilities, asm: UnderWorld.Gameplay}
+      data:
+        _amount: 30
+    - rid: 1002
+      type: {class: ApplyStatusEffect, ns: UnderWorld.Gameplay.Abilities, asm: UnderWorld.Gameplay}
+      data:
+        _status: {fileID: 11400000, guid: 5f8926564606cee9e4796ed8862be511, type: 2}
+        _onlyWhileActive: 0

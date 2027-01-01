@@ -1,4 +1,5 @@
 using System;
+using UnderWorld.Gameplay.Abilities;
 using UnityEngine;
 
 namespace UnderWorld.Gameplay.Characters.Player
@@ -7,13 +8,18 @@ namespace UnderWorld.Gameplay.Characters.Player
     /// Turns player input into character commands. Another control scheme, such as
     /// click-to-move, only needs changes here.
     /// </summary>
-    [RequireComponent(typeof(PlayerInputReader))]
+    [RequireComponent(typeof(PlayerInputReader), typeof(PlayerAbilityInput))]
     public sealed class PlayerBrain : MonoBehaviour, ICharacterBrain
     {
         private PlayerInputReader _input;
+        private PlayerAbilityInput _abilityInput;
         private PlayerCamera _camera;
 
-        private void Awake() => _input = GetComponent<PlayerInputReader>();
+        private void Awake()
+        {
+            _input = GetComponent<PlayerInputReader>();
+            _abilityInput = GetComponent<PlayerAbilityInput>();
+        }
 
         public void Initialize(PlayerCamera playerCamera)
         {
@@ -31,6 +37,8 @@ namespace UnderWorld.Gameplay.Characters.Player
             {
                 character.LookAt(aimPoint);
             }
+
+            _abilityInput.Think(character.Abilities, character.AimPoint);
         }
     }
 }
