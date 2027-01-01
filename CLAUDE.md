@@ -13,7 +13,7 @@
 | Гравець, вороги, NPC, діалоги | `Docs/Game/Characters.md` та `Docs/Game/Mechanics.md` |
 | Код персонажа: рух, камера, ввід, ШІ, анімація, створення | `Docs/Architecture/Character.md` |
 | Код бою: здібності, комбо, статуси, шкода, здоров'я | `Docs/Architecture/Abilities.md` |
-| Взаємодія зі світом: двері, скрині, підбір, початок розмови | `Docs/Architecture/Interaction.md` (на погодженні) |
+| Взаємодія зі світом: двері, скрині, підбір, початок розмови | `Docs/Architecture/Interaction.md` |
 | Гілки, коміти, плагіни, pull request | `Docs/GitWorkflow.md` |
 | Жанр, ідея, стиль, ігровий цикл | `Docs/Game/GameDesign.md` (вже підключений вище) |
 

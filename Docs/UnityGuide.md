@@ -73,7 +73,7 @@ namespace UnderWorld.Core
 }
 ```
 
-Готові схеми систем: [персонаж](Architecture/Character.md), [здібності](Architecture/Abilities.md), [взаємодія](Architecture/Interaction.md) (на погодженні). Нову велику систему описуємо в `Docs/Architecture` до початку коду.
+Готові схеми систем: [персонаж](Architecture/Character.md), [здібності](Architecture/Abilities.md), [взаємодія](Architecture/Interaction.md). Нову велику систему описуємо в `Docs/Architecture` до початку коду.
 
 ## 5. Залежності
 
