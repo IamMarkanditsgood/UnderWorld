@@ -50,6 +50,9 @@ PrefabInstance:
     - targetCorrespondingSourceObject: {fileID: 790407911928751371, guid: b4fd82de302ca276b69c675d83bc9256, type: 3}
       insertIndex: -1
       addedObject: {fileID: 616649260327947935}
+    - targetCorrespondingSourceObject: {fileID: 790407911928751371, guid: b4fd82de302ca276b69c675d83bc9256, type: 3}
+      insertIndex: -1
+      addedObject: {fileID: 510000000000000031}
   m_SourcePrefab: {fileID: 100100000, guid: b4fd82de302ca276b69c675d83bc9256, type: 3}
 --- !u!1 &483842402446769182 stripped
 GameObject:
@@ -81,3 +84,32 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 65fe78d865ca31d60dca9c884837edef, type: 3}
   m_Name: 
   m_EditorClassIdentifier: 
+--- !u!114 &510000000000000031
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 483842402446769182}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 794b17c168e0e466ffd0e70897bbe8bf, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: 
+  _actions: {fileID: -944628639613478452, guid: 052faaac586de48259a63d0c4782560b, type: 3}
+  _bindings:
+  - _actionName: Player/AbilityPrimary
+    _ability: {fileID: 11400000, guid: 4255c118ba55656fdcb9836cbe394d8e, type: 2}
+    _repeatsWhileHeld: 1
+  - _actionName: Player/AbilitySecondary
+    _ability: {fileID: 11400000, guid: 1a30470db3eaa1cf351c7120f6d223a0, type: 2}
+    _repeatsWhileHeld: 1
+  - _actionName: Player/Ability1
+    _ability: {fileID: 11400000, guid: 1379bdb2d6e0f919dbe7cb1c1f9c3de4, type: 2}
+    _repeatsWhileHeld: 0
+  - _actionName: Player/Ability2
+    _ability: {fileID: 11400000, guid: f4038678a375de4baeb3f6197ab98c42, type: 2}
+    _repeatsWhileHeld: 0
+  - _actionName: Player/AbilityMovement
+    _ability: {fileID: 11400000, guid: c597d21c4ac1547bbfd6ea17b135e9ab, type: 2}
+    _repeatsWhileHeld: 0
