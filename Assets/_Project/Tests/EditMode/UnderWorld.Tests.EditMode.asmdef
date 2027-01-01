@@ -3,6 +3,8 @@
     "rootNamespace": "UnderWorld.Tests",
     "references": [
         "UnderWorld.Core",
+        "UnderWorld.Editor",
+        "UnderWorld.Gameplay",
         "UnityEngine.TestRunner",
         "UnityEditor.TestRunner"
     ],
