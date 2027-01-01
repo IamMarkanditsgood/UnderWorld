@@ -1,65 +1,65 @@
-# Механіки
+# Mechanics
 
-Загальна ідея гри: [GameDesign.md](GameDesign.md). Хто користується механіками: [Characters.md](Characters.md).
+The overall idea of the game: [GameDesign.md](GameDesign.md). Who uses the mechanics: [Characters.md](Characters.md).
 
-## Список
+## List
 
-| Механіка | Статус | Залежить від |
+| Mechanic | Status | Depends on |
 |---|---|---|
-| Персонаж: рух, камера, керування ([схема](../Architecture/Character.md)) | Затверджено | |
-| Система здібностей і комбо ([схема](../Architecture/Abilities.md)) | Затверджено | Персонаж |
-| Меч, лук, вогняний шар, щит, прискорення ([опис](../Architecture/Abilities.md#перші-пять-здібностей)) | Затверджено | Система здібностей |
-| [Зброя: підбір і викидання](#зброя-підбір-і-викидання) | Затверджено | Система здібностей |
+| Character: movement, camera, controls ([diagram](../Architecture/Character.md)) | Approved | |
+| Ability and combo system ([diagram](../Architecture/Abilities.md)) | Approved | Character |
+| Sword, bow, fireball, shield, dash ([description](../Architecture/Abilities.md#the-first-five-abilities)) | Approved | Ability system |
+| [Weapons: pick up and drop](#weapons-pick-up-and-drop) | Approved | Ability system |
 
-Статуси:
+Statuses:
 
-- **Ідея**: обговорюємо, код не пишемо.
-- **Затверджено**: Mark погодив, можна реалізовувати.
-- **Реалізовано**: працює у грі, опис відповідає коду.
+- **Idea**: under discussion, no code yet.
+- **Approved**: Mark has agreed, it can be implemented.
+- **Implemented**: works in the game, and the description matches the code.
 
-## Керування
+## Controls
 
-| Кнопка | Дія |
+| Button | Action |
 |---|---|
-| WASD | рух |
-| Миша | приціл |
-| Ліва кнопка миші | удар зброєю, яка в руках |
-| Права кнопка миші | вогняний шар |
-| Shift | прискорення |
-| Пробіл (тримати) | щит (припущення) |
-| Q | лук (припущення) |
-| E | підібрати зброю (припущення) |
-| G | викинути зброю |
+| WASD | move |
+| Mouse | aim |
+| Left mouse button | attack with the held weapon |
+| Right mouse button | fireball |
+| Shift | dash |
+| Space (hold) | shield (assumption) |
+| Q | bow (assumption) |
+| E | pick up a weapon (assumption) |
+| G | drop the weapon |
 
-Прив'язки живуть в `Assets/InputSystem_Actions.inputactions`. У шаблоні вже є дії Move, Look, Attack, Interact, Crouch, Jump, Previous, Next, Sprint. Які з них потрібні грі: не визначено.
+The bindings live in `Assets/InputSystem_Actions.inputactions`. The template already has the actions Move, Look, Attack, Interact, Crouch, Jump, Previous, Next and Sprint. Which of them the game needs: not decided.
 
-## Зброя: підбір і викидання
+## Weapons: pick up and drop
 
-- **Статус:** Затверджено
-- **Що робить гравець:** підходить до меча, підбирає його, б'є ним і може викинути.
-- **Що відбувається у відповідь:** меч з'являється в руці й дає серію ударів. Після викидання він лежить біля ніг, і його можна підібрати знову.
-- **Правила та обмеження:** у руках одна зброя. Якщо підібрати іншу, стара лишається на землі. Без зброї її удари недоступні.
-- **Числа для балансу:** радіус підбору 2 м.
-- **Особливі випадки:** викидання під час удару скасовує удар. Якщо поруч кілька мечів, береться найближчий.
-- **Готово, коли:** без меча ліва кнопка миші нічого не робить, з мечем б'є, після G знову нічого не робить.
-- **Де в коді:** `Scripts/Gameplay/Weapons`, ассет `Configs/Weapons/Sword.asset`, префаби `Prefabs/Weapons`.
-- **Як додати нову зброю:** меню **UnderWorld > New Weapon...**, далі за [посібником для дизайнера](../DesignerGuide.md#1-нова-зброя).
+- **Status:** Approved
+- **What the player does:** walks up to a sword, picks it up, attacks with it and can drop it.
+- **What happens in response:** the sword appears in the hand and gives a series of attacks. Once dropped, it lies at the character's feet and can be picked up again.
+- **Rules and limits:** one weapon in the hands. Picking up another one leaves the old one on the ground. Without a weapon its attacks are not available.
+- **Balance numbers:** pick-up radius 2 m.
+- **Special cases:** dropping the weapon during an attack cancels the attack. If several swords are near, the closest one is taken.
+- **Done when:** without a sword the left mouse button does nothing, with a sword it attacks, after G it does nothing again.
+- **Where in the code:** `Scripts/Gameplay/Weapons`, the asset `Configs/Weapons/Sword.asset`, the prefabs in `Prefabs/Weapons`.
+- **How to add a new weapon:** the menu **UnderWorld > New Weapon...**, then follow the [designer guide](../DesignerGuide.md#1-new-weapon).
 
-## Шаблон
+## Template
 
-Скопіюй блок нижче для нової механіки й додай рядок у список. Обов'язкові лише перші три пункти.
+Copy the block below for a new mechanic and add a row to the list. Only the first three points are required.
 
 ```markdown
-## Назва механіки
+## Mechanic name
 
-- **Статус:** Ідея
-- **Що робить гравець:**
-- **Що відбувається у відповідь:**
-- **Навіщо це грі:**
-- **Правила та обмеження:** (вартість, перезарядка, коли недоступно)
-- **Числа для балансу:** (назва, стартове значення, одиниця)
-- **Особливі випадки:** (смерть під час дії, пауза, дві дії одночасно)
-- **Що видно й чути:**
-- **Готово, коли:** (що можна перевірити у грі)
-- **Де в коді:** (заповнюється після реалізації)
+- **Status:** Idea
+- **What the player does:**
+- **What happens in response:**
+- **Why the game needs it:**
+- **Rules and limits:** (cost, cooldown, when unavailable)
+- **Balance numbers:** (name, starting value, unit)
+- **Special cases:** (death during the action, pause, two actions at once)
+- **What is seen and heard:**
+- **Done when:** (what can be checked in the game)
+- **Where in the code:** (filled in after implementation)
 ```

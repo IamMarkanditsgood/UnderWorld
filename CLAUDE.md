@@ -1,48 +1,48 @@
-# UnderWorld: головний файл
+# UnderWorld: main file
 
-Це точка входу. Почни звідси, а далі відкрий документ, який потрібен для задачі.
+This is the entry point. Start here, then open the document you need for the task.
 
 @Docs/Game/GameDesign.md
 
-## Що читати
+## Language
 
-| Задача | Прочитай перед початком |
+**Everything is in English except the conversation with Mark, which is in Ukrainian.** English covers in-game text, code, comments, Inspector and menu text, logs, asset and file names, documents and diagrams, commits, branches, and pull requests.
+
+## What to read
+
+| Task | Read before you start |
 |---|---|
-| Будь-яка робота з кодом, сценами, префабами чи пакетами | `Docs/UnityGuide.md` |
-| Ігрова механіка, баланс, керування | `Docs/Game/Mechanics.md` та `Docs/UnityGuide.md` |
-| Гравець, вороги, NPC, діалоги | `Docs/Game/Characters.md` та `Docs/Game/Mechanics.md` |
-| Код персонажа: рух, камера, ввід, ШІ, анімація, створення | `Docs/Architecture/Character.md` |
-| Код бою: здібності, комбо, статуси, шкода, здоров'я | `Docs/Architecture/Abilities.md` |
-| Додавання зброї, здібностей, статусів без коду | `Docs/DesignerGuide.md` |
-| Гілки, коміти, плагіни, pull request | `Docs/GitWorkflow.md` |
-| Жанр, ідея, стиль, ігровий цикл | `Docs/Game/GameDesign.md` (вже підключений вище) |
+| Any work with code, scenes, prefabs or packages | `Docs/UnityGuide.md` |
+| A game mechanic, balance, controls | `Docs/Game/Mechanics.md` and `Docs/UnityGuide.md` |
+| The player, enemies, NPCs, dialogues | `Docs/Game/Characters.md` and `Docs/Game/Mechanics.md` |
+| Character code: movement, camera, input, AI, animation, creation | `Docs/Architecture/Character.md` |
+| Combat code: abilities, combos, statuses, damage, health | `Docs/Architecture/Abilities.md` |
+| Adding weapons, abilities and statuses without code | `Docs/DesignerGuide.md` |
+| Branches, commits, plugins, pull requests | `Docs/GitWorkflow.md` |
+| Genre, idea, style, game loop | `Docs/Game/GameDesign.md` (already included above) |
 
-## Проєкт
+## Project
 
-- Unity 6000.3.31f1 (Unity 6.3 LTS), URP 17.3, Input System 1.20.2, Test Framework 1.6. Точні версії: `ProjectSettings/ProjectVersion.txt` і `Packages/manifest.json`.
-- Дії вводу вже є в `Assets/InputSystem_Actions.inputactions`. Старий `UnityEngine.Input` у проєкті вимкнений.
-- Репозиторій публічний: не додавай ключів, паролів і платних ассетів.
+- Unity 6000.3.31f1 (Unity 6.3 LTS), URP 17.3, Input System 1.20.2, Test Framework 1.6. Exact versions: `ProjectSettings/ProjectVersion.txt` and `Packages/manifest.json`.
+- Input actions are in `Assets/InputSystem_Actions.inputactions`. The old `UnityEngine.Input` is disabled in this project.
+- The repository is public: do not add keys, passwords or paid assets.
 
-## Порядок роботи
+## Workflow
 
-1. Прочитай потрібні документи з таблиці та наявний код поруч зі зміною.
-2. Якщо потрібне рішення щодо гри має позначку «не визначено», запитай Mark. Не вигадуй зміст гри. Технічні дрібниці вирішуй сам і познач як припущення.
-3. Створи окрему гілку від свіжої `dev` за правилами з `Docs/GitWorkflow.md`.
-4. Зроби найменшу зміну, що повністю закриває задачу, за правилами з `Docs/UnityGuide.md`.
-5. Перевір результат за чеклістом у кінці `Docs/UnityGuide.md`. Якщо редактор Unity недоступний, прямо скажи, що саме не перевірено.
-6. Якщо змінилася механіка, персонаж або архітектурне рішення, онови відповідний документ у тому самому pull request.
+1. Read the documents from the table and the existing code next to the change.
+2. If the task needs a game decision that is marked "not decided", ask Mark. Do not invent game content. Decide technical details yourself and mark them as assumptions.
+3. Create a separate branch from a fresh `dev`, following `Docs/GitWorkflow.md`.
+4. Make the smallest change that fully solves the task, following `Docs/UnityGuide.md`.
+5. Check the result against the checklist at the end of `Docs/UnityGuide.md`. If the Unity editor is not available, say plainly what was not checked.
+6. If a mechanic, a character or an architecture decision changed, update its document in the same pull request.
 
-## Головні правила
+## Main rules
 
-- Одна відповідальність на клас. Композиція замість глибокого успадкування.
-- Залежності передаються явно. Singleton лише за умов із `Docs/UnityGuide.md`.
-- Ігрові правила живуть у звичайних C#-класах, а `MonoBehaviour` з'єднує їх із Unity.
-- Числа балансу живуть у `ScriptableObject`, а не в коді.
-- Патерн або абстракція з'являється, коли розв'язує наявну проблему.
-- Код відповідає схемам із `Docs/Architecture`. Якщо вони розходяться, онови схему в тому самому pull request, а зміну її основних правил спершу погодь із Mark.
-- Уся розробка йде через `dev`. Гілку `main` не чіпай, доки Mark прямо не попросить. Кожна механіка має свою гілку й pull request у `dev`. Кожен плагін додається окремим комітом.
-- Ассет і його `.meta` завжди комітяться разом.
-
-## Мова
-
-Спілкування та документи українською. Код, імена файлів в `Assets` і коментарі в коді англійською.
+- One responsibility per class. Composition over deep inheritance.
+- Dependencies are passed explicitly. Singletons only under the conditions in `Docs/UnityGuide.md`.
+- Game rules live in plain C# classes, and `MonoBehaviour` connects them to Unity.
+- Balance numbers live in a `ScriptableObject`, not in code.
+- A pattern or an abstraction appears when it solves an existing problem.
+- Code matches the diagrams in `Docs/Architecture`. If they differ, update the diagram in the same pull request, but agree any change to its core rules with Mark first.
+- All development goes through `dev`. Do not touch `main` until Mark directly asks for it. Every mechanic has its own branch and a pull request into `dev`. Every plugin is added in a separate commit.
+- An asset and its `.meta` are always committed together.
